@@ -18,14 +18,14 @@
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS. Плюс **Manual** — провайдеры
-  без API ведутся руками.
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud.
+  Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
   Vultr, Aeza, VDSina, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai), пополнения и счета
   (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp), потребление (Selectel,
-  Yandex Cloud, OpenRouter, AWS), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
+  Yandex Cloud, OpenRouter, AWS, Google Cloud), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
   по будущим списаниям, ближайшие списания с подсветкой критичности.
 - **Мультивалютность:** суммы в своей валюте, конвертация к базовой; курсы ЦБ РФ или ручные.
@@ -451,6 +451,14 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   одно списание на сервис за месяц за прошлый и текущий месяц; текущий пересчитывается каждым
   синком, потому что суммы за день меньше цента при хранении до копеек обнулились бы. Каждый синк —
   один платный запрос к Cost Explorer API ($0.01, при синке раз в 6 часов это около $1.2 в месяц).
+- **Google Cloud** — включите [стандартный экспорт расходов в BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup).
+  Укажите полное имя таблицы `project.dataset.gcp_billing_export_v1_…` и JSON-ключ сервисного
+  аккаунта. Назначьте аккаунту роли BigQuery Job User (`roles/bigquery.jobUser`) в проекте экспорта
+  и BigQuery Data Viewer (`roles/bigquery.dataViewer`) на датасете. Синк импортирует расходы с
+  учётом кредитов по сервисам за текущий и предыдущий расчётные месяцы. В журнале одна запись на
+  сервис за месяц. Повторный синк обновляет её. Цена услуги берётся из предыдущего месяца, а для
+  новых услуг — из текущего. Баланс и даты списаний недоступны. BigQuery может тарифицировать запросы
+  к таблице экспорта.
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

@@ -34,6 +34,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'ishosting',
   'akenai',
   'aws',
+  'googlecloud',
   'manual',
 ];
 
