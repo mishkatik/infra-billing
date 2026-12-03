@@ -73,6 +73,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   gcore: 'https://portal.gcore.com',
   nodehost: 'https://nodehost.cc',
   ishosting: 'https://my.ishosting.com',
+  akenai: 'https://my.akenai.host',
   aws: 'https://console.aws.amazon.com/costmanagement',
 };
 
@@ -220,6 +221,7 @@ export function validateAccountCredentials(
   if (requireCreds && kind === 'gcore' && !v.token) return t('providers.err.gcoreToken');
   if (requireCreds && kind === 'nodehost' && !v.token) return t('providers.err.nodehostToken');
   if (requireCreds && kind === 'ishosting' && !v.token) return t('providers.err.ishostingToken');
+  if (requireCreds && kind === 'akenai' && !v.token) return t('providers.err.akenaiToken');
   return null;
 }
 

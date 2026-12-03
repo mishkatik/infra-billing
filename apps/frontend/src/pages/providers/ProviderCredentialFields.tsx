@@ -702,6 +702,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'akenai') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescAkenai')}
+        link="https://my.akenai.host/v1/docs"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'openrouter') {
     return (
       <>

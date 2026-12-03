@@ -18,12 +18,12 @@
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, AWS. Плюс **Manual** — провайдеры
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS. Плюс **Manual** — провайдеры
   без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
-  Vultr, Aeza, VDSina, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost), пополнения и счета
+  Vultr, Aeza, VDSina, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai), пополнения и счета
   (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp), потребление (Selectel,
   Yandex Cloud, OpenRouter, AWS), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
@@ -432,6 +432,15 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   оплаченные счета из `/billing/invoices` и пополнения баланса (`income` из
   `/billing/balance/invoices`) — пополнения; оплата счёта с баланса (`outcome`) — списание,
   привязанное к услуге, если счёт на одну услугу, а сам такой счёт пополнением не считается.
+- **Akenai** — API-токен из панели (Account → API tokens) с действиями `services:read` и
+  `billing:read`, правило без ограничения по серверам/локациям (иначе баланс и платежи недоступны).
+  Всё в USD. Баланс — `/v1/balance`. Серверы — `/v1/services` (удалённые пропускаются): цена —
+  `renewal_minor` (тариф + регулярные аддоны), период — `period_months`, дата списания —
+  `current_period_end`, страна — по локации из публичного `/v1/catalog`. Платежи: успешные пополнения
+  из `/v1/payments` (зачисленные USD за вычетом возвратов) и списания из `/v1/invoices`
+  (credit note пропускаются), привязанные к серверу, если счёт за один сервер. У аккаунтов,
+  перенесённых из BILLmanager, история до переезда берётся из `/v1/balance/legacy-history`
+  (зачисленные пополнения и фактически списанные суммы).
 - **AWS** — access key IAM-пользователя с единственным правом `ce:GetCostAndUsage` (IAM → Users →
   Create user → inline-политика → Security credentials → Create access key). Cost Explorer нужно один
   раз включить в Billing and Cost Management, данные появляются в течение 24 часов. API Cost
