@@ -98,7 +98,8 @@ export class ProviderCredentialsService {
       kind === 'datapacket' ||
       kind === 'gcore' ||
       kind === 'nodehost' ||
-      kind === 'ishosting'
+      kind === 'ishosting' ||
+      kind === 'akenai'
     ) {
       return { hasToken: true };
     }
@@ -165,7 +166,8 @@ export class ProviderCredentialsService {
       kind === 'datapacket' ||
       kind === 'gcore' ||
       kind === 'nodehost' ||
-      kind === 'ishosting'
+      kind === 'ishosting' ||
+      kind === 'akenai'
     ) {
       const token = this.decryptRaw(enc);
       return token ? { token } : {};

@@ -32,6 +32,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'gcore',
   'nodehost',
   'ishosting',
+  'akenai',
   'aws',
   'manual',
 ];

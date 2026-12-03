@@ -121,6 +121,8 @@ export const providers = {
         'NodeHost developer cabinet → API keys: a read-only key (scopes account:read and servers:read) is enough. Syncs the balance (USD), servers with the monthly price and expiry date, and top-ups and charges. Only servers created through the API are visible: servers bought on the website are not.',
       apiTokenDescIshosting:
         'API token from the ishosting client area (my.ishosting.com). Syncs the balance, servers and other services (the is*smart subscription, SSL, …) with the price (promo discount included), location and next charge date, paid invoices, balance top-ups and charges from the balance.',
+      apiTokenDescAkenai:
+        'Akenai control panel → Account → API tokens: a token with the services:read and billing:read actions, not limited to servers or locations. Syncs the balance (USD), servers with the renewal price, location and expiry date, top-ups and charges from the balance.',
       managementKey: 'Management API key',
       apiTokenDescOpenrouter:
         'Go to openrouter.ai. Open "Home" → "Management Keys" → "New Key", enter any name, then "Create". Copy the key and paste it below.',
@@ -213,6 +215,7 @@ export const providers = {
       gcoreToken: 'Enter the Gcore API token',
       nodehostToken: 'Enter the NodeHost API key',
       ishostingToken: 'Enter the ishosting API token',
+      akenaiToken: 'Enter the Akenai API token',
       yandexKey: 'Paste the Yandex Cloud service account authorized key (JSON)',
     },
     netcup: {
@@ -417,6 +420,8 @@ export const providers = {
         'Кабинет разработчика NodeHost → API-ключи: достаточно ключа только на чтение (scopes account:read и servers:read). Синхронизируются баланс (USD), серверы с месячной ценой и датой окончания, пополнения и списания. Видны только серверы, созданные через API: купленные на сайте в нём не появляются.',
       apiTokenDescIshosting:
         'API-токен из кабинета ishosting (my.ishosting.com). Синхронизируются баланс, серверы и прочие услуги (подписка is*smart, SSL и т.п.) с ценой (с учётом промо-скидки), локацией и датой следующего списания, оплаченные счета, пополнения баланса и списания с него.',
+      apiTokenDescAkenai:
+        'Панель Akenai → Account → API tokens: токен с действиями services:read и billing:read, без ограничения по серверам и локациям. Синхронизируются баланс (USD), серверы с ценой продления, локацией и датой окончания, пополнения и списания с баланса.',
       managementKey: 'Management API-ключ',
       apiTokenDescOpenrouter:
         'Зайдите на openrouter.ai. Откройте "Home" → "Management Keys" → "New Key", введите любое имя, затем "Create". Скопируйте ключ и вставьте его ниже.',
@@ -509,6 +514,7 @@ export const providers = {
       gcoreToken: 'Укажите API-токен Gcore',
       nodehostToken: 'Укажите API-ключ NodeHost',
       ishostingToken: 'Укажите API-токен ishosting',
+      akenaiToken: 'Укажите API-токен Akenai',
       yandexKey: 'Вставьте авторизованный ключ сервисного аккаунта Yandex Cloud (JSON)',
     },
     netcup: {
