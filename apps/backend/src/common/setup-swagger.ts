@@ -1,5 +1,6 @@
 import { INestApplication, LoggerService } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { API_PREFIX, CONTROLLERS_INFO } from '@infra/shared';
 import { AppConfigService } from '@config/app-config.service';
 
@@ -22,7 +23,7 @@ export function buildOpenApiDocument(
   for (const { TAG, DESCRIPTION } of Object.values(CONTROLLERS_INFO))
     builder.addTag(TAG, DESCRIPTION);
 
-  return SwaggerModule.createDocument(app, builder.build());
+  return cleanupOpenApiDoc(SwaggerModule.createDocument(app, builder.build()));
 }
 
 /**

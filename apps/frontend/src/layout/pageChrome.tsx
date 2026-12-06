@@ -8,6 +8,7 @@ export interface PageChromeSlots {
   title: HTMLElement | null;
   controls: HTMLElement | null;
   actions: HTMLElement | null;
+  animate: boolean;
 }
 
 interface PageChromeValue extends PageChromeSlots {
@@ -18,13 +19,19 @@ interface PageChromeValue extends PageChromeSlots {
 
 const PageChromeContext = createContext<PageChromeValue | null>(null);
 
-export function PageChromeProvider({ children }: { children: ReactNode }) {
+export function PageChromeProvider({
+  animate,
+  children,
+}: {
+  animate: boolean;
+  children: ReactNode;
+}) {
   const [title, setTitle] = useState<HTMLElement | null>(null);
   const [controls, setControls] = useState<HTMLElement | null>(null);
   const [actions, setActions] = useState<HTMLElement | null>(null);
   const value = useMemo(
-    () => ({ title, controls, actions, setTitle, setControls, setActions }),
-    [title, controls, actions],
+    () => ({ title, controls, actions, animate, setTitle, setControls, setActions }),
+    [title, controls, actions, animate],
   );
   return <PageChromeContext.Provider value={value}>{children}</PageChromeContext.Provider>;
 }

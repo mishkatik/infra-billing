@@ -24,8 +24,13 @@ export const forecastQuerySchema = z.object({
 });
 export class ForecastQueryDto extends createZodDto(forecastQuerySchema) {}
 
+const queryDateSchema = z
+  .string()
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid date')
+  .transform((v) => new Date(v));
+
 export const balanceHistoryQuerySchema = z.object({
-  from: z.coerce.date().optional().describe('Snapshots taken on or after (ISO 8601)'),
-  to: z.coerce.date().optional().describe('Snapshots taken on or before (ISO 8601)'),
+  from: queryDateSchema.optional().describe('Snapshots taken on or after (ISO 8601)'),
+  to: queryDateSchema.optional().describe('Snapshots taken on or before (ISO 8601)'),
 });
 export class BalanceHistoryQueryDto extends createZodDto(balanceHistoryQuerySchema) {}

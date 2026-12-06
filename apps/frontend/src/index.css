@@ -229,8 +229,56 @@
   animation: collapsible-up 0.2s ease-out;
 }
 
+/* Quiet page entrance on tab switches: soft rise, fade and focus settle; staggered by section. */
+@keyframes page-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes page-chrome-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only) {
+  animation: page-block-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only):nth-child(3) {
+  animation-delay: 65ms;
+}
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only):nth-child(4) {
+  animation-delay: 130ms;
+}
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only):nth-child(5) {
+  animation-delay: 195ms;
+}
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only):nth-child(6) {
+  animation-delay: 260ms;
+}
+.page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only):nth-child(n + 7) {
+  animation-delay: 325ms;
+}
+
+.page-chrome-enter {
+  animation: page-chrome-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ink-pulse {
+  .ink-pulse,
+  .page-enter > :is(.space-y-6, .space-y-8) > :not(.sr-only),
+  .page-chrome-enter {
     animation: none;
   }
 }

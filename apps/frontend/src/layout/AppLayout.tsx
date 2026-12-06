@@ -1,7 +1,7 @@
 import { IconSearch } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { BrandWordmark } from '@/components/BrandWordmark';
 import { CommandPalette } from '@/components/CommandPalette';
 import { Kbd } from '@/components/ink/Kbd';
@@ -66,7 +66,7 @@ function HeaderBar() {
       </div>
       <div
         ref={setControls}
-        className="order-last flex basis-full items-center overflow-x-auto empty:hidden lg:order-none lg:col-start-2 lg:basis-auto"
+        className="order-last flex basis-full items-center overflow-x-auto overflow-y-hidden empty:hidden lg:order-none lg:col-start-2 lg:basis-auto"
       />
       <div
         ref={setActions}
@@ -78,6 +78,17 @@ function HeaderBar() {
 
 export function AppLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Skip the enter animation on first paint; only animate once the user switches tabs.
+  const [initialPathname] = useState(pathname);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  if (!hasNavigated && pathname !== initialPathname) {
+    setHasNavigated(true);
+  }
+
+  useEffect(() => {
+    if (hasNavigated && pathname) window.scrollTo(0, 0);
+  }, [pathname, hasNavigated]);
 
   useEffect(() => {
     // Cmd/Ctrl+F opens the palette instead of the browser's find bar (the panel's search is the
@@ -96,7 +107,7 @@ export function AppLayout() {
 
   return (
     <SidebarProvider>
-      <PageChromeProvider>
+      <PageChromeProvider animate={hasNavigated}>
         {/* The white sidebar sits on the stone canvas by tone alone, so no dividing line. */}
         <Sidebar collapsible="offcanvas" className="group-data-[side=left]:border-r-0">
           {/* Who is signed in sits at the top, under the brand; links and preferences go to the foot. */}
@@ -128,7 +139,14 @@ export function AppLayout() {
         {/* min-w-0: a wide table must scroll inside its card, not stretch the whole column. */}
         <SidebarInset className="min-w-0">
           <HeaderBar />
-          <div className="flex-1 px-4 pt-2 pb-8 sm:px-8">
+          <div
+            key={pathname}
+            className={
+              hasNavigated
+                ? 'page-enter flex-1 px-4 pt-2 pb-8 sm:px-8'
+                : 'flex-1 px-4 pt-2 pb-8 sm:px-8'
+            }
+          >
             <Outlet />
           </div>
         </SidebarInset>

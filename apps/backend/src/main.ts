@@ -9,7 +9,6 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
-import { patchNestJsSwagger } from 'nestjs-zod';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
@@ -21,8 +20,6 @@ const ENV_FILE = join(__dirname, '..', '..', '..', '.env');
 if (existsSync(ENV_FILE) && typeof process.loadEnvFile === 'function') {
   process.loadEnvFile(ENV_FILE);
 }
-
-patchNestJsSwagger();
 
 async function bootstrap(): Promise<void> {
   // Buffer early logs until the Nest-provided winston logger is wired in.
