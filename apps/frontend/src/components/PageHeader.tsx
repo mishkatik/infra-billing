@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { usePageChrome } from '@/layout/pageChrome';
+import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
   title: string;
@@ -17,13 +18,27 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, controls, actions }: PageHeaderProps) {
   const slots = usePageChrome();
+  const anim = slots.animate ? 'page-chrome-enter' : undefined;
   return (
     <>
       <h1 className="sr-only">{title}</h1>
       {slots.title &&
-        createPortal(<span className="truncate text-foreground">{title}</span>, slots.title)}
-      {controls != null && slots.controls && createPortal(controls, slots.controls)}
-      {actions != null && slots.actions && createPortal(actions, slots.actions)}
+        createPortal(
+          <span className={cn('truncate text-foreground', anim)}>{title}</span>,
+          slots.title,
+        )}
+      {controls != null &&
+        slots.controls &&
+        createPortal(
+          <div className={cn('flex items-center', anim)}>{controls}</div>,
+          slots.controls,
+        )}
+      {actions != null &&
+        slots.actions &&
+        createPortal(
+          <div className={cn('flex items-center gap-1.5', anim)}>{actions}</div>,
+          slots.actions,
+        )}
     </>
   );
 }
