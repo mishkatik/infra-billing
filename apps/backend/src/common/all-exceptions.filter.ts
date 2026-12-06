@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
+import { ZodError } from 'zod';
 
 /** Uniform error envelope: { error: { code, message } }. */
 @Catch()
@@ -33,8 +34,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
       // Name the offending fields, so an API client can fix the request without guessing.
       if (exception instanceof ZodValidationException) {
-        const issues = exception.getZodError().issues;
-        message += `: ${issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ')}`;
+        const zodErr = exception.getZodError();
+        if (zodErr instanceof ZodError) {
+          message += `: ${zodErr.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ')}`;
+        }
       }
     }
 

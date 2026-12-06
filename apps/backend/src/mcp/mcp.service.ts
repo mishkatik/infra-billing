@@ -116,12 +116,12 @@ export class McpService {
           'validation errors explain what to fix.',
         inputSchema: {
           operation: z.string().describe('Operation name from list_operations'),
-          path: z.record(z.string()).optional().describe('Path parameters'),
+          path: z.record(z.string(), z.string()).optional().describe('Path parameters'),
           query: z
-            .record(z.union([z.string(), z.number(), z.boolean()]))
+            .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
             .optional()
             .describe('Query parameters'),
-          body: z.record(z.unknown()).optional().describe('JSON request body'),
+          body: z.record(z.string(), z.unknown()).optional().describe('JSON request body'),
         },
         // A read-only token can't change anything, so clients may auto-approve its calls.
         annotations: readOnly

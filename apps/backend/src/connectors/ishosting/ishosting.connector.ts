@@ -165,7 +165,7 @@ export class IshostingConnector implements Connector {
   }
 
   /** Walk `limit`/`offset` pages until a short one; rows are deduped by id as offsets can shift. */
-  private async paginate<T extends z.ZodTypeAny>(
+  private async paginate<T extends z.ZodType<{ id: string }>>(
     path: string,
     schema: z.ZodArray<T>,
     signal: AbortSignal,
