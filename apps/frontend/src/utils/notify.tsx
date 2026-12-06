@@ -10,10 +10,11 @@ export function notifyError(message: string, opts?: NotifyOptions): void {
   toast.error(i18n.t('notify.errorTitle'), {
     description: message,
     duration: 6000,
+    dismissible: false,
     id: opts?.id,
   });
 }
 
 export function notifySuccess(message: string, opts?: NotifyOptions): void {
-  toast.success(message, { id: opts?.id });
+  toast.success(message, { dismissible: false, id: opts?.id });
 }
