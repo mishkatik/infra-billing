@@ -92,6 +92,7 @@ export const providers = {
       apiTokenDescTimeweb: 'Go to "API and Terraform" → "Add token", enter any name, then "Issue".',
       apiTokenDescHetzner:
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
+      apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
       apiTokenDescVdsina:
         'VDSina control panel → user list → permanent API token, sent as the Authorization header',
       apiBaseUrlDescVdsina:
@@ -219,6 +220,7 @@ export const providers = {
       aezaToken: 'Enter the Aeza API key',
       hostkeyToken: 'Enter the Hostkey InvAPI key',
       hostkeyTokenFormat: 'Hostkey key must look like d35f42c3a881b52d-ccbc5a508624d503',
+      ruvdsToken: 'Enter the RUVDS API token',
       vdsinaToken: 'Enter the VDSina API token',
       cloudflareCreds: 'Enter the Cloudflare account ID and API token',
       netangelsToken: 'Enter the NetAngels API key',
@@ -406,6 +408,7 @@ export const providers = {
         'Перейдите в "API и Terraform" → "Добавить токен", введите любое имя, затем "Выпустить".',
       apiTokenDescHetzner:
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
+      apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
       apiTokenDescVdsina:
         'Личный кабинет VDSina → список пользователей → постоянный API-токен (заголовок Authorization)',
       apiBaseUrlDescVdsina:
@@ -536,6 +539,7 @@ export const providers = {
       aezaToken: 'Укажите API-ключ Aeza',
       hostkeyToken: 'Укажите API-ключ Hostkey InvAPI',
       hostkeyTokenFormat: 'Ключ Hostkey должен быть вида d35f42c3a881b52d-ccbc5a508624d503',
+      ruvdsToken: 'Укажите API-токен RUVDS',
       vdsinaToken: 'Укажите API-токен VDSina',
       cloudflareCreds: 'Укажите account ID и API-токен Cloudflare',
       netangelsToken: 'Укажите API-ключ NetAngels',

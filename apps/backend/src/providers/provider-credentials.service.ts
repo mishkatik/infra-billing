@@ -90,6 +90,7 @@ export class ProviderCredentialsService {
     }
     if (
       kind === 'timeweb' ||
+      kind === 'ruvds' ||
       kind === 'hetzner' ||
       kind === 'hostkey' ||
       kind === 'netcup' ||
@@ -159,6 +160,7 @@ export class ProviderCredentialsService {
 
     if (
       kind === 'timeweb' ||
+      kind === 'ruvds' ||
       kind === 'hetzner' ||
       kind === 'hostkey' ||
       kind === 'netcup' ||

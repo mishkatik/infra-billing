@@ -852,6 +852,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'ruvds') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescRuvds')}
+        link="https://ruvds.com/my/settings/api"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'vdsina') {
     return (
       <>

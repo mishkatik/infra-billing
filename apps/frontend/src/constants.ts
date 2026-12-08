@@ -27,6 +27,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'linode',
   'aeza',
   'vdsina',
+  'ruvds',
   'cloudflare',
   'stormwall',
   'netangels',
