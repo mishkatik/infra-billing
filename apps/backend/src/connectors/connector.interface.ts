@@ -44,6 +44,8 @@ export interface Connector {
   fetchServices(signal: AbortSignal): Promise<ServiceData[]>;
   /** Optional payment/expense ledger, for providers that expose one (e.g. BILLmanager). */
   fetchPayments?(signal: AbortSignal): Promise<PaymentData[]>;
+  /** Full date window returned by an authoritative ledger export. */
+  paymentReconciliationWindow?: { from: Date; to: Date };
   /**
    * Optional direct favicon URL, for self-hosted panels whose icon domain-based favicon
    * services can't discover (e.g. BILLmanager keeps it behind a per-install skin path).
