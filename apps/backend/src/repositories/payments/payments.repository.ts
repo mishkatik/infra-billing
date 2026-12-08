@@ -132,35 +132,6 @@ export class PaymentsRepository {
     });
   }
 
-  /** Replace the current export window atomically as Google revises resource attribution. */
-  async reconcileGoogleCloudCharges(
-    accountUuid: string,
-    providerUuid: string,
-    rows: (ExternalPaymentData & { externalId: string })[],
-    from: Date,
-    to: Date,
-  ) {
-    await this.prisma.$transaction(async (tx) => {
-      for (const { externalId, ...data } of rows) {
-        await tx.payment.upsert({
-          where: { accountUuid_externalId: { accountUuid, externalId } },
-          create: { accountUuid, providerUuid, externalId, ...data },
-          update: data,
-        });
-      }
-      await tx.payment.deleteMany({
-        where: {
-          accountUuid,
-          externalId: {
-            startsWith: 'googlecloud:charge:',
-            notIn: rows.map((row) => row.externalId),
-          },
-          paymentDate: { gte: from, lt: to },
-        },
-      });
-    });
-  }
-
   /** Reconcile providers with optional references against imported rows of this account only. */
   async upsertWithOptionalRefs(
     accountUuid: string,

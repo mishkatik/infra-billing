@@ -35,7 +35,6 @@ apps/backend/src/generated/
 backups/
 
 # tests
-apps/backend/test/*
-!apps/backend/test/googlecloud.test.js
+apps/backend/test/
 .claude/
 CLAUDE.md

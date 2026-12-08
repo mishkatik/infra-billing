@@ -9,7 +9,6 @@ import { BillmgrConnector } from './billmgr/billmgr.connector';
 import type { BillmgrCredentials } from './billmgr/billmgr.types';
 import { CloudflareConnector } from './cloudflare/cloudflare.connector';
 import type { CloudflareCredentials } from './cloudflare/cloudflare.types';
-import { GoogleCloudConnector } from './googlecloud/googlecloud.connector';
 import { AwsConnector } from './aws/aws.connector';
 import type { AwsCredentials } from './aws/aws.types';
 import { Connector } from './connector.interface';
@@ -145,8 +144,6 @@ export class ConnectorFactory {
       case 'akenai':
         // Akenai secret is the raw API token (ak_…, sent as the Authorization Bearer header).
         return new AkenaiConnector(token);
-      case 'googlecloud':
-        return new GoogleCloudConnector(JSON.parse(token));
       case 'aws':
         return new AwsConnector(JSON.parse(token) as AwsCredentials);
       default:

@@ -207,12 +207,7 @@ export class SyncService implements OnModuleInit {
               // The narrowing from the `if` guard above does not survive into the closure.
               () => connector.fetchPayments!(controller.signal),
             );
-            const imported = await this.upsertPayments(
-              owner,
-              payments,
-              provider.kind,
-              connector.paymentReconciliationWindow,
-            );
+            const imported = await this.upsertPayments(owner, payments, provider.kind);
             if (imported) {
               this.logger.log(`Sync "${name}" (${accountUuid}): imported ${imported} payment(s)`);
             }
@@ -369,9 +364,8 @@ export class SyncService implements OnModuleInit {
     owner: AccountOwner,
     payments: PaymentData[],
     kind: string,
-    window?: { from: Date; to: Date },
   ): Promise<number> {
-    if (payments.length === 0 && kind !== 'googlecloud') return 0;
+    if (payments.length === 0) return 0;
     const services = await this.services.listExternalIds(owner.accountUuid);
     const serviceByExternalId = new Map<string, string>();
     for (const s of services) if (s.externalId) serviceByExternalId.set(s.externalId, s.uuid);
@@ -387,16 +381,7 @@ export class SyncService implements OnModuleInit {
         ? (serviceByExternalId.get(p.serviceExternalId) ?? null)
         : null,
     }));
-    if (kind === 'googlecloud') {
-      if (!window) throw new Error('Google Cloud: missing reconciliation window');
-      await this.payments.reconcileGoogleCloudCharges(
-        owner.accountUuid,
-        owner.providerUuid,
-        rows,
-        window.from,
-        window.to,
-      );
-    } else if (kind === 'nodehost') {
+    if (kind === 'nodehost') {
       await this.payments.upsertWithOptionalRefs(owner.accountUuid, owner.providerUuid, rows);
     } else {
       for (const { externalId, ...data } of rows) {
