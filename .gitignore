@@ -37,5 +37,6 @@ backups/
 # tests
 apps/backend/test/*
 !apps/backend/test/googlecloud.test.js
+!apps/backend/test/ruvds.test.js
 .claude/
 CLAUDE.md

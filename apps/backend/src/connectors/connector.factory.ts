@@ -58,8 +58,6 @@ export class ConnectorFactory {
    */
   create(kind: string, token: string): Connector {
     switch (kind) {
-      case 'ruvds':
-        return new RuvdsConnector(token);
       case 'timeweb':
         return new TimewebConnector(token);
       case 'hetzner':
@@ -106,6 +104,8 @@ export class ConnectorFactory {
       case 'vdsina':
         // VDSina secret is JSON: { token, baseUrl? } — baseUrl picks the .ru/.com branch.
         return new VdsinaConnector(JSON.parse(token) as VdsinaCredentials);
+      case 'ruvds':
+        return new RuvdsConnector(token);
       case 'cloudflare':
         // Cloudflare secret is JSON: { accountId, apiToken } (account-scoped registrar + billing).
         return new CloudflareConnector(JSON.parse(token) as CloudflareCredentials);

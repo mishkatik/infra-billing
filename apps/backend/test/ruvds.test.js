@@ -28,12 +28,22 @@ test('reads the cash balance in RUB without losing a negative amount', async (t)
   assert.equal(account.currency, 'RUB');
 });
 
-test('imports every server page and maps the paid-through date', async (t) => {
+test('imports every server page with its price and paid-through date', async (t) => {
   const signal = new AbortController().signal;
   const pages = [];
+  const costs = {
+    42: { cost_rub: 600, payment_period: 4 },
+    43: { cost_rub: 0, payment_period: 1 },
+    44: { cost_rub: 320, payment_period: 2 },
+  };
   const connector = connectorWithAdapter(t, async (request) => {
-    assert.equal(request.url, '/v2/servers');
     assert.equal(request.signal, signal);
+    const cost = request.url.match(/^\/v2\/servers\/(\d+)\/cost$/);
+    if (cost) {
+      if (cost[1] === '45') throw new axios.AxiosError('boom', undefined, request);
+      return { data: costs[cost[1]] };
+    }
+    assert.equal(request.url, '/v2/servers');
     assert.equal(request.params.get_paid_till, true);
     const { page } = request.params;
     pages.push(page);
@@ -47,8 +57,13 @@ test('imports every server page and maps the paid-through date', async (t) => {
                   user_comment: ' Worker ',
                   paid_till: '2027-01-02T10:00:00+03:00',
                 },
+                { virtual_server_id: 99, status: 'deleted' },
               ]
-            : [{ virtual_server_id: 43, user_comment: ' ', paid_till: null }],
+            : [
+                { virtual_server_id: 43, user_comment: ' ', paid_till: null },
+                { virtual_server_id: 44, paid_till: '2027-03-01T12:00:00' },
+                { virtual_server_id: 45 },
+              ],
         pagination: { next_page: page === 1 ? 2 : null },
       },
     };
@@ -56,20 +71,130 @@ test('imports every server page and maps the paid-through date', async (t) => {
   const services = await connector.fetchServices(signal);
   assert.deepEqual(pages, [1, 2]);
   assert.deepEqual(
-    services.map(({ externalId, name, type, nextBilling }) => ({
+    services.map(({ externalId, name, cost, currency, period, nextBilling }) => ({
       externalId,
       name,
-      type,
+      cost: cost?.toString(),
+      currency,
+      period,
       nextBilling,
     })),
     [
       {
         externalId: '42',
         name: 'Worker',
-        type: 'vps',
+        cost: '100',
+        currency: 'RUB',
+        period: 'monthly',
         nextBilling: new Date('2027-01-02T07:00:00Z'),
       },
-      { externalId: '43', name: 'ruvds-43', type: 'vps', nextBilling: null },
+      {
+        externalId: '43',
+        name: 'ruvds-43',
+        cost: undefined,
+        currency: undefined,
+        period: undefined,
+        nextBilling: null,
+      },
+      {
+        externalId: '44',
+        name: 'ruvds-44',
+        cost: '320',
+        currency: 'RUB',
+        period: 'monthly',
+        nextBilling: new Date('2027-03-01T12:00:00Z'),
+      },
+      {
+        externalId: '45',
+        name: 'ruvds-45',
+        cost: undefined,
+        currency: undefined,
+        period: undefined,
+        nextBilling: undefined,
+      },
+    ],
+  );
+});
+
+test('imports the cash ledger across pages with stable ids for identical rows', async (t) => {
+  const signal = new AbortController().signal;
+  const connector = connectorWithAdapter(t, async (request) => {
+    assert.equal(request.url, '/v2/payments');
+    assert.equal(request.params.type, 'default');
+    const charge = {
+      dt: '2026-11-01T00:00:00',
+      direction: 2,
+      amount: 320,
+      currency: 1,
+      type: 'default',
+    };
+    return {
+      data:
+        request.params.page === 1
+          ? {
+              payments: [
+                {
+                  dt: '2026-10-30T12:00:00Z',
+                  direction: 1,
+                  amount: 1000,
+                  currency: 1,
+                  type: 'default',
+                  pay_source: 'Card',
+                },
+                charge,
+                charge,
+              ],
+              pagination: { next_page: 2 },
+            }
+          : {
+              payments: [
+                {
+                  dt: '2026-11-02T00:00:00Z',
+                  direction: 1,
+                  amount: 50,
+                  currency: 1,
+                  type: 'bonus',
+                },
+              ],
+              pagination: { next_page: null },
+            },
+    };
+  });
+  const payments = await connector.fetchPayments(signal);
+  assert.deepEqual(
+    payments.map(({ externalId, type, amount, currency, date, description }) => ({
+      externalId,
+      type,
+      amount: amount.toString(),
+      currency,
+      date: date.toISOString(),
+      description,
+    })),
+    [
+      {
+        externalId: 'topup:RUB:2026-10-30T12:00:00.000Z:1000.00:1',
+        type: 'topup',
+        amount: '1000',
+        currency: 'RUB',
+        date: '2026-10-30T12:00:00.000Z',
+        description: 'Card',
+      },
+      {
+        externalId: 'charge:RUB:2026-11-01T00:00:00.000Z:320.00:1',
+        type: 'charge',
+        amount: '320',
+        currency: 'RUB',
+        date: '2026-11-01T00:00:00.000Z',
+        description: undefined,
+      },
+      {
+        externalId: 'charge:RUB:2026-11-01T00:00:00.000Z:320.00:2',
+        type: 'charge',
+        amount: '320',
+        currency: 'RUB',
+        date: '2026-11-01T00:00:00.000Z',
+        description: undefined,
+      },
     ],
   );
 });

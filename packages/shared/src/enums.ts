@@ -55,6 +55,7 @@ export const PROVIDER_KINDS_WITH_PAYMENT_IMPORT = [
   'vultr',
   'yandex',
   'vdsina',
+  'ruvds',
   'doubleservers',
   'cloudflare',
   'hostup',
