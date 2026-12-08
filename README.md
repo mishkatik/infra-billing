@@ -457,8 +457,11 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
 - **Google Cloud** — включите Cloud Asset API и [детальный экспорт расходов Cloud Billing в BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup). Создайте сервисный аккаунт и JSON-ключ в IAM → Service Accounts → Keys. Назначьте Cloud Asset Viewer (`roles/cloudasset.viewer`) на проект с ресурсами, BigQuery Job User (`roles/bigquery.jobUser`) на проект с таблицей и BigQuery Data Viewer (`roles/bigquery.dataViewer`) на датасет экспорта. В панели укажите ID проекта, полное имя таблицы `project.dataset.gcp_billing_export_resource_v1_…` и JSON-ключ. Импортируются VM, диски, бакеты и Cloud SQL, а расходы по ресурсам сопоставляются по глобальному имени; остальные расходы группируются по продукту. Учитываются кредиты и два последних расчётных месяца. Стоимость услуг — ориентир по прошлому месяцу, либо по текущему при отсутствии прошлого. Баланс и даты списаний недоступны. Экспорт появляется с задержкой, запросы и хранение BigQuery могут тарифицироваться.
 - **Cloud.ru** — введите [ID договора](https://cloud.ru/docs/billing/ug/topics/faq__api_id_agreement),
   Key ID и Key Secret ключа доступа с [правом чтения потребления по договору](https://cloud.ru/docs/billing/ug/topics/api-ref_start).
-  Импортируются начисления в рублях за последние 60 завершённых дней, суммарно по дням и продуктам.
-  Баланс, пополнения и список активных ресурсов не синхронизируются.
+  Синкаются баланс договора, ВМ всех проектов (диски и публичные IP — в цене своей ВМ, отключённые —
+  отдельными услугами) и начисления в рублях за последние 60 завершённых дней, суммарно по дням и
+  продуктам. Цена услуги — средние сутки потребления за 30 дней × 30. Чтобы видеть бакеты Object
+  Storage, укажите tenant ID (Object Storage → «Параметры работы с API»); ключу нужна роль Object Storage.
+  Пополнения не импортируются.
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

@@ -1248,6 +1248,14 @@ export function ProviderCredentialFields({
             reveal={reveal}
           />
         </Field>
+        <Field
+          id="cred-project-name"
+          label={t('providers.field.cloudRuTenantId')}
+          description={t('providers.field.cloudRuTenantIdDesc')}
+          link="https://cloud.ru/docs/s3e/ug/topics/api__api-key"
+        >
+          <Input id="cred-project-name" {...form.register('projectName')} />
+        </Field>
       </>
     );
   }

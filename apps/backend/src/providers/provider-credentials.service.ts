@@ -65,6 +65,8 @@ export class ProviderCredentialsService {
       return {
         accountId: c.accountId ?? null,
         ...(kind === 'googlecloud' ? { projectName: c.projectName ?? null } : {}),
+        // Cloud.ru keeps its Object Storage tenant in the generic project field of the form.
+        ...(kind === 'cloudru' ? { projectName: c.tenantId ?? null } : {}),
       };
     }
     if (kind === 'hostbill' || kind === 'billmgr') {
@@ -495,12 +497,15 @@ export class ProviderCredentialsService {
       return this.crypto.encrypt(JSON.stringify({ apiKey, apiSecret }));
     }
     if (kind === 'cloudru') {
-      if (existingEnc && !dto.accountId && !dto.token && !dto.secretKey) return null;
+      if (existingEnc && !dto.accountId && !dto.token && !dto.secretKey && !dto.projectName) {
+        return null;
+      }
       const base = this.decodeCredentials(existingEnc);
       const parsed = cloudRuCredentialsSchema.safeParse({
         accountId: dto.accountId ?? base.accountId,
         token: dto.token ?? base.token,
         secretKey: dto.secretKey ?? base.secretKey,
+        tenantId: dto.projectName ?? base.tenantId,
       });
       if (!parsed.success) {
         throw new BadRequestException('Provide the Cloud.ru agreement ID, key ID and key secret');

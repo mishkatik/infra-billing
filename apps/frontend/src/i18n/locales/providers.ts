@@ -191,8 +191,12 @@ export const providers = {
       cloudRuAgreementId: 'Agreement ID',
       cloudRuAgreementIdDesc: 'Copy the agreement ID from Cost Management → Agreement.',
       cloudRuKeyId: 'Key ID',
-      cloudRuKeyIdDesc: 'Use an access key with permission to read consumption for the agreement.',
+      cloudRuKeyIdDesc:
+        'A service account access key. Roles: cost administrator (balance and consumption) and project viewer for the VM list.',
       cloudRuKeySecret: 'Key Secret',
+      cloudRuTenantId: 'Object Storage tenant ID (optional)',
+      cloudRuTenantIdDesc:
+        'To list buckets: Storage → Object Storage → API settings. The key also needs an Object Storage role.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, attach an inline policy that allows only ce:GetCostAndUsage, then Security credentials → Create access key. Cost Explorer must be enabled in Billing and Cost Management; each sync makes one paid Cost Explorer API request ($0.01).',
@@ -515,8 +519,12 @@ export const providers = {
       cloudRuAgreementId: 'ID договора',
       cloudRuAgreementIdDesc: 'Скопируйте ID договора из раздела «Контроль затрат» → «Договор».',
       cloudRuKeyId: 'Key ID',
-      cloudRuKeyIdDesc: 'Используйте ключ доступа с правом чтения потребления по договору.',
+      cloudRuKeyIdDesc:
+        'Ключ доступа сервисного аккаунта. Роли: администратор затрат (баланс и потребление) и просмотр проекта для списка ВМ.',
       cloudRuKeySecret: 'Key Secret',
+      cloudRuTenantId: 'Tenant ID Object Storage (необязательно)',
+      cloudRuTenantIdDesc:
+        'Для списка бакетов: «Хранение данных» → Object Storage → «Параметры работы с API». Ключу нужна и роль Object Storage.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, добавьте inline-политику только с ce:GetCostAndUsage, затем Security credentials → Create access key. Cost Explorer должен быть включён в Billing and Cost Management; каждый синк — один платный запрос к Cost Explorer API ($0.01).',
