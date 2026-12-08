@@ -35,6 +35,7 @@ import { OpenRouterConnector } from './openrouter/openrouter.connector';
 import { parseOpenRouterCredentials } from './openrouter/openrouter.types';
 import { PorkbunConnector } from './porkbun/porkbun.connector';
 import type { PorkbunCredentials } from './porkbun/porkbun.types';
+import { RuvdsConnector } from './ruvds/ruvds.connector';
 import { SelectelConnector } from './selectel/selectel.connector';
 import type { SelectelCredentials } from './selectel/selectel.types';
 import { SpaceshipConnector } from './spaceship/spaceship.connector';
@@ -57,6 +58,8 @@ export class ConnectorFactory {
    */
   create(kind: string, token: string): Connector {
     switch (kind) {
+      case 'ruvds':
+        return new RuvdsConnector(token);
       case 'timeweb':
         return new TimewebConnector(token);
       case 'hetzner':

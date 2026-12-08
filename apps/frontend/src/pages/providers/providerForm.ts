@@ -61,6 +61,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   linode: 'https://cloud.linode.com',
   aeza: 'https://my.aeza.net',
   vdsina: 'https://cp.vdsina.ru',
+  ruvds: 'https://ruvds.com/my',
   cloudflare: 'https://dash.cloudflare.com',
   porkbun: 'https://porkbun.com/account',
   spaceship: 'https://www.spaceship.com/application/',
@@ -211,6 +212,7 @@ export function validateAccountCredentials(
     if (v.token && !HOSTKEY_API_KEY_RE.test(normalizeHostkeyToken(v.token)))
       return t('providers.err.hostkeyTokenFormat');
   }
+  if (requireCreds && kind === 'ruvds' && !v.token) return t('providers.err.ruvdsToken');
   if (requireCreds && kind === 'vdsina' && !v.token) return t('providers.err.vdsinaToken');
   if (requireCreds && kind === 'cloudflare' && !(v.accountId && v.token))
     return t('providers.err.cloudflareCreds');
