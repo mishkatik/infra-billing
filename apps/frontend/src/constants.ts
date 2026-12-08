@@ -43,6 +43,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'akenai',
   'aws',
   'googlecloud',
+  'cloudru',
   'manual',
 ];
 

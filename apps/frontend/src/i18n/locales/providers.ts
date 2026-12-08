@@ -187,6 +187,11 @@ export const providers = {
       googleCloudTableDesc:
         'Enable Detailed usage cost in Billing → Billing export → BigQuery export. In BigQuery, open the export dataset and copy the full table ID project.dataset.gcp_billing_export_resource_v1_…. Google creates it after export starts, which may take time. Costs are estimates based on the previous month or, if unavailable, the current month.',
       googleCloudKey: 'Service account JSON key',
+      cloudRuAgreementId: 'Agreement ID',
+      cloudRuAgreementIdDesc: 'Copy the agreement ID from Cost Management → Agreement.',
+      cloudRuKeyId: 'Key ID',
+      cloudRuKeyIdDesc: 'Use an access key with permission to read consumption for the agreement.',
+      cloudRuKeySecret: 'Key Secret',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, attach an inline policy that allows only ce:GetCostAndUsage, then Security credentials → Create access key. Cost Explorer must be enabled in Billing and Cost Management; each sync makes one paid Cost Explorer API request ($0.01).',
@@ -214,6 +219,7 @@ export const providers = {
       porkbunCreds: 'Enter the Porkbun API key and secret key',
       spaceshipCreds: 'Enter the Spaceship API key and secret',
       googleCloudCreds: 'Enter the project ID, BigQuery export table and service account JSON key',
+      cloudRuCreds: 'Enter the Cloud.ru agreement ID, Key ID and Key Secret',
       awsCreds: 'Enter the AWS access key ID and secret access key',
       linodeToken: 'Enter the Linode API token',
       aezaToken: 'Enter the Aeza API key',
@@ -503,6 +509,11 @@ export const providers = {
       googleCloudTableDesc:
         'Включите Detailed usage cost в Billing → Billing export → BigQuery export. В BigQuery откройте датасет экспорта и скопируйте полный ID таблицы project.dataset.gcp_billing_export_resource_v1_…. Google создаст её после запуска экспорта; это может занять время. Стоимость услуг — ориентир по прошлому месяцу или текущему, если данных за прошлый нет.',
       googleCloudKey: 'JSON-ключ сервисного аккаунта',
+      cloudRuAgreementId: 'ID договора',
+      cloudRuAgreementIdDesc: 'Скопируйте ID договора из раздела «Контроль затрат» → «Договор».',
+      cloudRuKeyId: 'Key ID',
+      cloudRuKeyIdDesc: 'Используйте ключ доступа с правом чтения потребления по договору.',
+      cloudRuKeySecret: 'Key Secret',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, добавьте inline-политику только с ce:GetCostAndUsage, затем Security credentials → Create access key. Cost Explorer должен быть включён в Billing and Cost Management; каждый синк — один платный запрос к Cost Explorer API ($0.01).',
@@ -531,6 +542,7 @@ export const providers = {
       spaceshipCreds: 'Укажите API-ключ и секрет Spaceship',
       googleCloudCreds:
         'Укажите ID проекта, таблицу экспорта BigQuery и JSON-ключ сервисного аккаунта',
+      cloudRuCreds: 'Укажите ID договора, Key ID и Key Secret Cloud.ru',
       awsCreds: 'Укажите access key ID и secret access key AWS',
       linodeToken: 'Укажите API-токен Linode',
       aezaToken: 'Укажите API-ключ Aeza',

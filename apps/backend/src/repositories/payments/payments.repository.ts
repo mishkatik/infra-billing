@@ -132,33 +132,37 @@ export class PaymentsRepository {
     });
   }
 
-  /** Replace the current export window atomically as Google revises resource attribution. */
-  async reconcileGoogleCloudCharges(
+  /** Replace an authoritative export window atomically, scoped to this account and connector. */
+  async reconcileImportedCharges(
     accountUuid: string,
     providerUuid: string,
+    externalIdPrefix: string,
     rows: (ExternalPaymentData & { externalId: string })[],
     from: Date,
     to: Date,
   ) {
-    await this.prisma.$transaction(async (tx) => {
-      for (const { externalId, ...data } of rows) {
-        await tx.payment.upsert({
-          where: { accountUuid_externalId: { accountUuid, externalId } },
-          create: { accountUuid, providerUuid, externalId, ...data },
-          update: data,
-        });
-      }
-      await tx.payment.deleteMany({
-        where: {
-          accountUuid,
-          externalId: {
-            startsWith: 'googlecloud:charge:',
-            notIn: rows.map((row) => row.externalId),
+    await this.prisma.$transaction(
+      async (tx) => {
+        for (const { externalId, ...data } of rows) {
+          await tx.payment.upsert({
+            where: { accountUuid_externalId: { accountUuid, externalId } },
+            create: { accountUuid, providerUuid, externalId, ...data },
+            update: data,
+          });
+        }
+        await tx.payment.deleteMany({
+          where: {
+            accountUuid,
+            externalId: {
+              startsWith: externalIdPrefix,
+              notIn: rows.map((row) => row.externalId),
+            },
+            paymentDate: { gte: from, lt: to },
           },
-          paymentDate: { gte: from, lt: to },
-        },
-      });
-    });
+        });
+      },
+      { timeout: 30_000 },
+    );
   }
 
   /** Reconcile providers with optional references against imported rows of this account only. */
