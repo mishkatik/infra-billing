@@ -371,7 +371,9 @@ export class SyncService implements OnModuleInit {
     kind: string,
     window?: { from: Date; to: Date },
   ): Promise<number> {
-    if (payments.length === 0 && kind !== 'googlecloud') return 0;
+    if (kind === 'googlecloud' && !window)
+      throw new Error('Google Cloud: missing reconciliation window');
+    if (payments.length === 0 && !window) return 0;
     const services = await this.services.listExternalIds(owner.accountUuid);
     const serviceByExternalId = new Map<string, string>();
     for (const s of services) if (s.externalId) serviceByExternalId.set(s.externalId, s.uuid);
@@ -387,11 +389,11 @@ export class SyncService implements OnModuleInit {
         ? (serviceByExternalId.get(p.serviceExternalId) ?? null)
         : null,
     }));
-    if (kind === 'googlecloud') {
-      if (!window) throw new Error('Google Cloud: missing reconciliation window');
-      await this.payments.reconcileGoogleCloudCharges(
+    if (window) {
+      await this.payments.reconcileImportedCharges(
         owner.accountUuid,
         owner.providerUuid,
+        `${kind}:charge:`,
         rows,
         window.from,
         window.to,

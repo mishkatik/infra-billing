@@ -61,6 +61,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   linode: 'https://cloud.linode.com',
   aeza: 'https://my.aeza.net',
   vdsina: 'https://cp.vdsina.ru',
+  ruvds: 'https://ruvds.com/my',
   cloudflare: 'https://dash.cloudflare.com',
   porkbun: 'https://porkbun.com/account',
   spaceship: 'https://www.spaceship.com/application/',
@@ -74,6 +75,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   nodehost: 'https://nodehost.cc',
   ishosting: 'https://my.ishosting.com',
   akenai: 'https://my.akenai.host',
+  cloudru: 'https://console.cloud.ru',
   googlecloud: 'https://console.cloud.google.com/billing',
   aws: 'https://console.aws.amazon.com/costmanagement',
 };
@@ -202,6 +204,12 @@ export function validateAccountCredentials(
     !(v.accountId.trim() && v.projectName.trim() && v.token)
   )
     return t('providers.err.googleCloudCreds');
+  if (
+    requireCreds &&
+    kind === 'cloudru' &&
+    !(v.accountId.trim() && v.token.trim() && v.secretKey.trim())
+  )
+    return t('providers.err.cloudRuCreds');
   if (requireCreds && kind === 'aws' && !(v.token && v.secretKey))
     return t('providers.err.awsCreds');
   if (requireCreds && kind === 'linode' && !v.token) return t('providers.err.linodeToken');
@@ -211,6 +219,7 @@ export function validateAccountCredentials(
     if (v.token && !HOSTKEY_API_KEY_RE.test(normalizeHostkeyToken(v.token)))
       return t('providers.err.hostkeyTokenFormat');
   }
+  if (requireCreds && kind === 'ruvds' && !v.token) return t('providers.err.ruvdsToken');
   if (requireCreds && kind === 'vdsina' && !v.token) return t('providers.err.vdsinaToken');
   if (requireCreds && kind === 'cloudflare' && !(v.accountId && v.token))
     return t('providers.err.cloudflareCreds');

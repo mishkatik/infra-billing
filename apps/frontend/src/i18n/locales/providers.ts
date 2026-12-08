@@ -92,6 +92,7 @@ export const providers = {
       apiTokenDescTimeweb: 'Go to "API and Terraform" → "Add token", enter any name, then "Issue".',
       apiTokenDescHetzner:
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
+      apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
       apiTokenDescVdsina:
         'VDSina control panel → user list → permanent API token, sent as the Authorization header',
       apiBaseUrlDescVdsina:
@@ -187,6 +188,15 @@ export const providers = {
       googleCloudTableDesc:
         'Enable Detailed usage cost in Billing → Billing export → BigQuery export. In BigQuery, open the export dataset and copy the full table ID project.dataset.gcp_billing_export_resource_v1_…. Google creates it after export starts, which may take time. Costs are estimates based on the previous month or, if unavailable, the current month.',
       googleCloudKey: 'Service account JSON key',
+      cloudRuAgreementId: 'Agreement ID',
+      cloudRuAgreementIdDesc: 'Copy the agreement ID from Cost Management → Agreement.',
+      cloudRuKeyId: 'Key ID',
+      cloudRuKeyIdDesc:
+        'A service account access key. Roles: cost administrator (balance and consumption) and project viewer for the VM list.',
+      cloudRuKeySecret: 'Key Secret',
+      cloudRuTenantId: 'Object Storage tenant ID (optional)',
+      cloudRuTenantIdDesc:
+        'To list buckets: Storage → Object Storage → API settings. The key also needs an Object Storage role.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, attach an inline policy that allows only ce:GetCostAndUsage, then Security credentials → Create access key. Cost Explorer must be enabled in Billing and Cost Management; each sync makes one paid Cost Explorer API request ($0.01).',
@@ -214,11 +224,13 @@ export const providers = {
       porkbunCreds: 'Enter the Porkbun API key and secret key',
       spaceshipCreds: 'Enter the Spaceship API key and secret',
       googleCloudCreds: 'Enter the project ID, BigQuery export table and service account JSON key',
+      cloudRuCreds: 'Enter the Cloud.ru agreement ID, Key ID and Key Secret',
       awsCreds: 'Enter the AWS access key ID and secret access key',
       linodeToken: 'Enter the Linode API token',
       aezaToken: 'Enter the Aeza API key',
       hostkeyToken: 'Enter the Hostkey InvAPI key',
       hostkeyTokenFormat: 'Hostkey key must look like d35f42c3a881b52d-ccbc5a508624d503',
+      ruvdsToken: 'Enter the RUVDS API token',
       vdsinaToken: 'Enter the VDSina API token',
       cloudflareCreds: 'Enter the Cloudflare account ID and API token',
       netangelsToken: 'Enter the NetAngels API key',
@@ -406,6 +418,7 @@ export const providers = {
         'Перейдите в "API и Terraform" → "Добавить токен", введите любое имя, затем "Выпустить".',
       apiTokenDescHetzner:
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
+      apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
       apiTokenDescVdsina:
         'Личный кабинет VDSina → список пользователей → постоянный API-токен (заголовок Authorization)',
       apiBaseUrlDescVdsina:
@@ -503,6 +516,15 @@ export const providers = {
       googleCloudTableDesc:
         'Включите Detailed usage cost в Billing → Billing export → BigQuery export. В BigQuery откройте датасет экспорта и скопируйте полный ID таблицы project.dataset.gcp_billing_export_resource_v1_…. Google создаст её после запуска экспорта; это может занять время. Стоимость услуг — ориентир по прошлому месяцу или текущему, если данных за прошлый нет.',
       googleCloudKey: 'JSON-ключ сервисного аккаунта',
+      cloudRuAgreementId: 'ID договора',
+      cloudRuAgreementIdDesc: 'Скопируйте ID договора из раздела «Контроль затрат» → «Договор».',
+      cloudRuKeyId: 'Key ID',
+      cloudRuKeyIdDesc:
+        'Ключ доступа сервисного аккаунта. Роли: администратор затрат (баланс и потребление) и просмотр проекта для списка ВМ.',
+      cloudRuKeySecret: 'Key Secret',
+      cloudRuTenantId: 'Tenant ID Object Storage (необязательно)',
+      cloudRuTenantIdDesc:
+        'Для списка бакетов: «Хранение данных» → Object Storage → «Параметры работы с API». Ключу нужна и роль Object Storage.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, добавьте inline-политику только с ce:GetCostAndUsage, затем Security credentials → Create access key. Cost Explorer должен быть включён в Billing and Cost Management; каждый синк — один платный запрос к Cost Explorer API ($0.01).',
@@ -531,11 +553,13 @@ export const providers = {
       spaceshipCreds: 'Укажите API-ключ и секрет Spaceship',
       googleCloudCreds:
         'Укажите ID проекта, таблицу экспорта BigQuery и JSON-ключ сервисного аккаунта',
+      cloudRuCreds: 'Укажите ID договора, Key ID и Key Secret Cloud.ru',
       awsCreds: 'Укажите access key ID и secret access key AWS',
       linodeToken: 'Укажите API-токен Linode',
       aezaToken: 'Укажите API-ключ Aeza',
       hostkeyToken: 'Укажите API-ключ Hostkey InvAPI',
       hostkeyTokenFormat: 'Ключ Hostkey должен быть вида d35f42c3a881b52d-ccbc5a508624d503',
+      ruvdsToken: 'Укажите API-токен RUVDS',
       vdsinaToken: 'Укажите API-токен VDSina',
       cloudflareCreds: 'Укажите account ID и API-токен Cloudflare',
       netangelsToken: 'Укажите API-ключ NetAngels',

@@ -852,6 +852,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'ruvds') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescRuvds')}
+        link="https://ruvds.com/my/settings/api"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'vdsina') {
     return (
       <>
@@ -1191,6 +1210,52 @@ export function ProviderCredentialFields({
         <p className="text-xs text-muted-foreground">
           {t('providers.field.googleCloudPermissions')}
         </p>
+      </>
+    );
+  }
+
+  if (kind === 'cloudru') {
+    return (
+      <>
+        <Field
+          id="cred-account-id"
+          label={t('providers.field.cloudRuAgreementId')}
+          description={t('providers.field.cloudRuAgreementIdDesc')}
+          link="https://cloud.ru/docs/billing/ug/topics/faq__api_id_agreement"
+        >
+          <Input id="cred-account-id" {...form.register('accountId')} />
+        </Field>
+        <Field
+          id="cred-token"
+          label={t('providers.field.cloudRuKeyId')}
+          description={t('providers.field.cloudRuKeyIdDesc')}
+          link="https://cloud.ru/docs/billing/ug/topics/api-ref_start"
+        >
+          <SecretFormField
+            form={form}
+            name="token"
+            id="cred-token"
+            hasStored={storedSecrets?.hasToken}
+            reveal={reveal}
+          />
+        </Field>
+        <Field id="cred-secret-key" label={t('providers.field.cloudRuKeySecret')}>
+          <SecretFormField
+            form={form}
+            name="secretKey"
+            id="cred-secret-key"
+            hasStored={storedSecrets?.hasSecretKey}
+            reveal={reveal}
+          />
+        </Field>
+        <Field
+          id="cred-project-name"
+          label={t('providers.field.cloudRuTenantId')}
+          description={t('providers.field.cloudRuTenantIdDesc')}
+          link="https://cloud.ru/docs/s3e/ug/topics/api__api-key"
+        >
+          <Input id="cred-project-name" {...form.register('projectName')} />
+        </Field>
       </>
     );
   }

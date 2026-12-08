@@ -17,15 +17,15 @@
 
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
-  Linode, Aeza, VDSina, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud.
+  Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
   Vultr, Aeza, VDSina, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai), пополнения и счета
   (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp), потребление (Selectel,
-  Yandex Cloud, OpenRouter, AWS, Google Cloud), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
+  Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
   по будущим списаниям, ближайшие списания с подсветкой критичности.
 - **Мультивалютность:** суммы в своей валюте, конвертация к базовой; курсы ЦБ РФ или ручные.
@@ -334,6 +334,9 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
 - **Aeza** — API-ключ (панель → API Keys). Тянет серверы (цена по сроку оплаты, страна по
   локации, дата продления), баланс (валюта аккаунта — RUB/USD/EUR) и историю транзакций
   (пополнения + списания). Суммы в API — в минорных единицах (÷100). Баланс предоплатный.
+- **RUVDS** — создайте API-токен с правами на чтение в [личном кабинете](https://ruvds.com/my/settings/api).
+  Синхронизирует денежный баланс в RUB, список VPS с ценой и даты, до которых они оплачены, и
+  историю денежного баланса (пополнения + списания, без привязки к серверу — в API её нет).
 - **VDSina** — постоянный API-токен из личного кабинета (список пользователей:
   `https://cp.vdsina.ru/user/list`). Тянет баланс
   основного счёта (RUB), серверы и операции по балансу (оплаченные пополнения + списания).
@@ -452,6 +455,13 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   синком, потому что суммы за день меньше цента при хранении до копеек обнулились бы. Каждый синк —
   один платный запрос к Cost Explorer API ($0.01, при синке раз в 6 часов это около $1.2 в месяц).
 - **Google Cloud** — включите Cloud Asset API и [детальный экспорт расходов Cloud Billing в BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup). Создайте сервисный аккаунт и JSON-ключ в IAM → Service Accounts → Keys. Назначьте Cloud Asset Viewer (`roles/cloudasset.viewer`) на проект с ресурсами, BigQuery Job User (`roles/bigquery.jobUser`) на проект с таблицей и BigQuery Data Viewer (`roles/bigquery.dataViewer`) на датасет экспорта. В панели укажите ID проекта, полное имя таблицы `project.dataset.gcp_billing_export_resource_v1_…` и JSON-ключ. Импортируются VM, диски, бакеты и Cloud SQL, а расходы по ресурсам сопоставляются по глобальному имени; остальные расходы группируются по продукту. Учитываются кредиты и два последних расчётных месяца. Стоимость услуг — ориентир по прошлому месяцу, либо по текущему при отсутствии прошлого. Баланс и даты списаний недоступны. Экспорт появляется с задержкой, запросы и хранение BigQuery могут тарифицироваться.
+- **Cloud.ru** — введите [ID договора](https://cloud.ru/docs/billing/ug/topics/faq__api_id_agreement),
+  Key ID и Key Secret ключа доступа с [правом чтения потребления по договору](https://cloud.ru/docs/billing/ug/topics/api-ref_start).
+  Синкаются баланс договора, ВМ всех проектов (диски и публичные IP — в цене своей ВМ, отключённые —
+  отдельными услугами) и начисления в рублях за последние 60 завершённых дней, суммарно по дням и
+  продуктам. Цена услуги — средние сутки потребления за 30 дней × 30. Чтобы видеть бакеты Object
+  Storage, укажите tenant ID (Object Storage → «Параметры работы с API»); ключу нужна роль Object Storage.
+  Пополнения не импортируются.
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

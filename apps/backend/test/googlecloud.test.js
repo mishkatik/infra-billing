@@ -213,7 +213,14 @@ test('reconciles imported charges atomically within only the requested window', 
     paymentDate: from,
     serviceUuid: null,
   };
-  await repo.reconcileGoogleCloudCharges('account', 'provider', [row], from, to);
+  await repo.reconcileImportedCharges(
+    'account',
+    'provider',
+    'googlecloud:charge:',
+    [row],
+    from,
+    to,
+  );
   assert.equal(calls[0][0], 'upsert');
   assert.equal(calls[1][0], 'delete');
   assert.deepEqual(calls[1][1].where, {

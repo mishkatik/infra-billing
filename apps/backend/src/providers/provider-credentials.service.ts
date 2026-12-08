@@ -10,6 +10,7 @@ import {
   OpenRouterCredentials,
   parseOpenRouterCredentials,
 } from '@connectors/openrouter/openrouter.types';
+import { cloudRuCredentialsSchema } from '@connectors/cloudru/cloudru.connector';
 import { googleCloudCredentialsSchema } from '@connectors/googlecloud/googlecloud.types';
 import { HOSTVDS_BRANDS } from '@connectors/hostvds/hostvds.types';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
@@ -59,11 +60,13 @@ export class ProviderCredentialsService {
       const c = this.decodeCredentials(enc);
       return { username: c.username ?? null };
     }
-    if (kind === 'cloudflare' || kind === 'googlecloud') {
+    if (kind === 'cloudflare' || kind === 'googlecloud' || kind === 'cloudru') {
       const c = this.decodeCredentials(enc);
       return {
         accountId: c.accountId ?? null,
         ...(kind === 'googlecloud' ? { projectName: c.projectName ?? null } : {}),
+        // Cloud.ru keeps its Object Storage tenant in the generic project field of the form.
+        ...(kind === 'cloudru' ? { projectName: c.tenantId ?? null } : {}),
       };
     }
     if (kind === 'hostbill' || kind === 'billmgr') {
@@ -90,6 +93,7 @@ export class ProviderCredentialsService {
     }
     if (
       kind === 'timeweb' ||
+      kind === 'ruvds' ||
       kind === 'hetzner' ||
       kind === 'hostkey' ||
       kind === 'netcup' ||
@@ -114,6 +118,8 @@ export class ProviderCredentialsService {
     const c = this.decodeCredentials(enc);
     if (kind === '4vps' || kind === 'vdsina') return { hasToken: Boolean(c.token) };
     if (kind === 'cloudflare') return { hasToken: Boolean(c.apiToken) };
+    if (kind === 'cloudru')
+      return { hasToken: Boolean(c.token), hasSecretKey: Boolean(c.secretKey) };
     if (kind === 'googlecloud') return { hasToken: Boolean(c.token) };
     if (kind === 'porkbun') {
       return { hasToken: Boolean(c.apiKey), hasSecretKey: Boolean(c.secretApiKey) };
@@ -159,6 +165,7 @@ export class ProviderCredentialsService {
 
     if (
       kind === 'timeweb' ||
+      kind === 'ruvds' ||
       kind === 'hetzner' ||
       kind === 'hostkey' ||
       kind === 'netcup' ||
@@ -191,6 +198,12 @@ export class ProviderCredentialsService {
     const c = this.decodeCredentials(enc);
     if (kind === '4vps' || kind === 'vdsina') {
       return c.token ? { token: c.token } : {};
+    }
+    if (kind === 'cloudru') {
+      return {
+        ...(c.token ? { token: c.token } : {}),
+        ...(c.secretKey ? { secretKey: c.secretKey } : {}),
+      };
     }
     if (kind === 'googlecloud') return c.token ? { token: c.token } : {};
     if (kind === 'cloudflare') {
@@ -482,6 +495,22 @@ export class ProviderCredentialsService {
         throw new BadRequestException('Provide both the Spaceship API key and secret');
       }
       return this.crypto.encrypt(JSON.stringify({ apiKey, apiSecret }));
+    }
+    if (kind === 'cloudru') {
+      if (existingEnc && !dto.accountId && !dto.token && !dto.secretKey && !dto.projectName) {
+        return null;
+      }
+      const base = this.decodeCredentials(existingEnc);
+      const parsed = cloudRuCredentialsSchema.safeParse({
+        accountId: dto.accountId ?? base.accountId,
+        token: dto.token ?? base.token,
+        secretKey: dto.secretKey ?? base.secretKey,
+        tenantId: dto.projectName ?? base.tenantId,
+      });
+      if (!parsed.success) {
+        throw new BadRequestException('Provide the Cloud.ru agreement ID, key ID and key secret');
+      }
+      return this.crypto.encrypt(JSON.stringify(parsed.data));
     }
     if (kind === 'googlecloud') {
       if (!dto.accountId && !dto.token && !dto.projectName) return null;

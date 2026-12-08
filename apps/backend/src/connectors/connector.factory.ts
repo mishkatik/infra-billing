@@ -9,6 +9,7 @@ import { BillmgrConnector } from './billmgr/billmgr.connector';
 import type { BillmgrCredentials } from './billmgr/billmgr.types';
 import { CloudflareConnector } from './cloudflare/cloudflare.connector';
 import type { CloudflareCredentials } from './cloudflare/cloudflare.types';
+import { CloudRuConnector } from './cloudru/cloudru.connector';
 import { GoogleCloudConnector } from './googlecloud/googlecloud.connector';
 import { AwsConnector } from './aws/aws.connector';
 import type { AwsCredentials } from './aws/aws.types';
@@ -35,6 +36,7 @@ import { OpenRouterConnector } from './openrouter/openrouter.connector';
 import { parseOpenRouterCredentials } from './openrouter/openrouter.types';
 import { PorkbunConnector } from './porkbun/porkbun.connector';
 import type { PorkbunCredentials } from './porkbun/porkbun.types';
+import { RuvdsConnector } from './ruvds/ruvds.connector';
 import { SelectelConnector } from './selectel/selectel.connector';
 import type { SelectelCredentials } from './selectel/selectel.types';
 import { SpaceshipConnector } from './spaceship/spaceship.connector';
@@ -103,6 +105,8 @@ export class ConnectorFactory {
       case 'vdsina':
         // VDSina secret is JSON: { token, baseUrl? } — baseUrl picks the .ru/.com branch.
         return new VdsinaConnector(JSON.parse(token) as VdsinaCredentials);
+      case 'ruvds':
+        return new RuvdsConnector(token);
       case 'cloudflare':
         // Cloudflare secret is JSON: { accountId, apiToken } (account-scoped registrar + billing).
         return new CloudflareConnector(JSON.parse(token) as CloudflareCredentials);
@@ -145,6 +149,8 @@ export class ConnectorFactory {
       case 'akenai':
         // Akenai secret is the raw API token (ak_…, sent as the Authorization Bearer header).
         return new AkenaiConnector(token);
+      case 'cloudru':
+        return new CloudRuConnector(JSON.parse(token));
       case 'googlecloud':
         return new GoogleCloudConnector(JSON.parse(token));
       case 'aws':
