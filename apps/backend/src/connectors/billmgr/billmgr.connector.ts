@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger } from '@nestjs/common';
 import axios, { type AxiosInstance } from 'axios';
 import Decimal from 'decimal.js';
@@ -96,6 +97,24 @@ export function isChallengePage(body: unknown): boolean {
   );
 }
 
+// Some installs rate-limit bursts with 429 — a sync fires its funcs back to back, and the
+// same requests pass with a ~1 s pause between them. Retry with backoff; Retry-After wins when sent.
+const RATE_LIMIT_RETRIES = 3;
+const RATE_LIMIT_MAX_DELAY_MS = 10_000;
+
+/** Delay before retry `attempt` (0-based) of a 429, or null when it should not be retried. */
+export function rateLimitDelayMs(e: unknown, attempt: number): number | null {
+  if (!axios.isAxiosError(e) || e.response?.status !== 429 || attempt >= RATE_LIMIT_RETRIES) {
+    return null;
+  }
+  // A Cloudflare block page with 429 is an IP-level verdict, not a burst — waiting won't lift it.
+  if (isCloudflareBlock(429, e.response.data)) return null;
+  const retryAfter = Number(e.response.headers?.['retry-after']);
+  const ms =
+    Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter * 1000 : 1000 * 2 ** attempt;
+  return Math.min(ms, RATE_LIMIT_MAX_DELAY_MS);
+}
+
 /**
  * BILLmanager reports its own failures as doc.error at HTTP 200, so a non-2xx never comes from the API —
  * it comes from whatever fronts the panel (its web server: 404 on a wrong baseUrl, 5xx when the CGI is down;
@@ -162,7 +181,15 @@ export class BillmgrConnector implements Connector {
         }
         return r;
       },
-      (e) => {
+      async (e) => {
+        const config = axios.isAxiosError(e) ? e.config : undefined;
+        const attempt =
+          (config as { rateLimitAttempt?: number } | undefined)?.rateLimitAttempt ?? 0;
+        const delay = config ? rateLimitDelayMs(e, attempt) : null;
+        if (config && delay !== null) {
+          await sleep(delay, undefined, { signal: config.signal as AbortSignal | undefined });
+          return this.http.request({ ...config, rateLimitAttempt: attempt + 1 } as typeof config);
+        }
         throw billmgrHttpError(e);
       },
     );
