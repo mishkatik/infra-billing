@@ -75,6 +75,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   nodehost: 'https://nodehost.cc',
   ishosting: 'https://my.ishosting.com',
   akenai: 'https://my.akenai.host',
+  cloudru: 'https://console.cloud.ru',
   googlecloud: 'https://console.cloud.google.com/billing',
   aws: 'https://console.aws.amazon.com/costmanagement',
 };
@@ -203,6 +204,12 @@ export function validateAccountCredentials(
     !(v.accountId.trim() && v.projectName.trim() && v.token)
   )
     return t('providers.err.googleCloudCreds');
+  if (
+    requireCreds &&
+    kind === 'cloudru' &&
+    !(v.accountId.trim() && v.token.trim() && v.secretKey.trim())
+  )
+    return t('providers.err.cloudRuCreds');
   if (requireCreds && kind === 'aws' && !(v.token && v.secretKey))
     return t('providers.err.awsCreds');
   if (requireCreds && kind === 'linode' && !v.token) return t('providers.err.linodeToken');

@@ -18,14 +18,14 @@
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud.
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
   Vultr, Aeza, VDSina, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai), пополнения и счета
   (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp), потребление (Selectel,
-  Yandex Cloud, OpenRouter, AWS, Google Cloud), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
+  Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
   по будущим списаниям, ближайшие списания с подсветкой критичности.
 - **Мультивалютность:** суммы в своей валюте, конвертация к базовой; курсы ЦБ РФ или ручные.
@@ -288,6 +288,10 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
 Добавление: *Провайдеры → Добавить*, выбрать тип, ввести токен/креды (шифруются, в API не
 возвращаются). После сохранения провайдер сразу синкается.
 
+- **Cloud.ru** — введите [ID договора](https://cloud.ru/docs/billing/ug/topics/faq__api_id_agreement),
+  Key ID и Key Secret ключа доступа с [правом чтения потребления по договору](https://cloud.ru/docs/billing/ug/topics/api-ref_start).
+  Импортируются начисления в рублях за последние 60 завершённых дней, суммарно по дням и продуктам.
+  Баланс, пополнения и список активных ресурсов не синхронизируются.
 - **Timeweb Cloud** — ЛК → «API и Terraform» → создать токен.
 - **Hetzner Cloud** — Project → Security → API Tokens (read). Баланса/счетов/платежей в API нет —
   синкаем серверы, месячный cap тарифа, страну и синтетическую дату списания (1-е число следующего
