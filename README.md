@@ -451,14 +451,7 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   одно списание на сервис за месяц за прошлый и текущий месяц; текущий пересчитывается каждым
   синком, потому что суммы за день меньше цента при хранении до копеек обнулились бы. Каждый синк —
   один платный запрос к Cost Explorer API ($0.01, при синке раз в 6 часов это около $1.2 в месяц).
-- **Google Cloud** — включите [стандартный экспорт расходов в BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup).
-  Укажите полное имя таблицы `project.dataset.gcp_billing_export_v1_…` и JSON-ключ сервисного
-  аккаунта. Назначьте аккаунту роли BigQuery Job User (`roles/bigquery.jobUser`) в проекте экспорта
-  и BigQuery Data Viewer (`roles/bigquery.dataViewer`) на датасете. Синк импортирует расходы с
-  учётом кредитов по сервисам за текущий и предыдущий расчётные месяцы. В журнале одна запись на
-  сервис за месяц. Повторный синк обновляет её. Цена услуги берётся из предыдущего месяца, а для
-  новых услуг — из текущего. Баланс и даты списаний недоступны. BigQuery может тарифицировать запросы
-  к таблице экспорта.
+- **Google Cloud** — включите Cloud Asset API и [детальный экспорт расходов Cloud Billing в BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup). Создайте сервисный аккаунт и JSON-ключ в IAM → Service Accounts → Keys. Назначьте Cloud Asset Viewer (`roles/cloudasset.viewer`) на проект с ресурсами, BigQuery Job User (`roles/bigquery.jobUser`) на проект с таблицей и BigQuery Data Viewer (`roles/bigquery.dataViewer`) на датасет экспорта. В панели укажите ID проекта, полное имя таблицы `project.dataset.gcp_billing_export_resource_v1_…` и JSON-ключ. Импортируются VM, диски, бакеты и Cloud SQL, а расходы по ресурсам сопоставляются по глобальному имени; остальные расходы группируются по продукту. Учитываются кредиты и два последних расчётных месяца. Стоимость услуг — ориентир по прошлому месяцу, либо по текущему при отсутствии прошлого. Баланс и даты списаний недоступны. Экспорт появляется с задержкой, запросы и хранение BigQuery могут тарифицироваться.
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

@@ -18,7 +18,13 @@ export const googleCloudCredentialsSchema = z.object({
   accountId: z
     .string()
     .trim()
-    .regex(/^[a-z][a-z0-9-]{4,28}[a-z0-9]\.[A-Za-z0-9_]+\.gcp_billing_export_v1_[A-Za-z0-9_]+$/),
+    .regex(
+      /^[a-z][a-z0-9-]{4,28}[a-z0-9]\.[A-Za-z0-9_]+\.gcp_billing_export_resource_v1_[A-Za-z0-9_]+$/,
+    ),
+  projectName: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/),
   token: z.string().transform((raw, ctx) => {
     let value: unknown;
     try {

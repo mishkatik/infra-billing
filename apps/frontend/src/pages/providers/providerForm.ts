@@ -196,7 +196,11 @@ export function validateAccountCredentials(
     return t('providers.err.porkbunCreds');
   if (requireCreds && kind === 'spaceship' && !(v.token && v.secretKey))
     return t('providers.err.spaceshipCreds');
-  if (requireCreds && kind === 'googlecloud' && !(v.accountId.trim() && v.token))
+  if (
+    requireCreds &&
+    kind === 'googlecloud' &&
+    !(v.accountId.trim() && v.projectName.trim() && v.token)
+  )
     return t('providers.err.googleCloudCreds');
   if (requireCreds && kind === 'aws' && !(v.token && v.secretKey))
     return t('providers.err.awsCreds');
