@@ -10,7 +10,7 @@ test('authenticates once, follows billing pages and aggregates current non-delet
   const date = new Date();
   date.setUTCDate(date.getUTCDate() - 2);
   const day = date.toISOString().slice(0, 10);
-  const usage = { usedate: `${day}T00:00:00Z`, servname: 'Compute', amount_nds: 0.006 };
+  const usage = { usedate: `${day}T00:00:00+03:00`, servname: 'Compute', amount_nds: 0.006 };
   let authRequests = 0;
   connector.http.post = async (url, body, config) => {
     authRequests++;

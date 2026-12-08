@@ -118,8 +118,8 @@ export class CloudRuConnector implements Connector {
     const totals = new Map<string, PaymentData>();
     for (const row of records.values()) {
       if (row.is_delete) continue;
-      const date = new Date(row.usedate);
-      date.setUTCHours(0, 0, 0, 0);
+      // Bill by the calendar day Cloud.ru reports, not its UTC shift (+03:00 midnight is the day before in UTC).
+      const date = new Date(`${row.usedate.slice(0, 10)}T00:00:00Z`);
       if (date < from || date >= to) continue;
 
       // Sum before rounding to kopecks. Individual metering rows can cost less than a kopeck.

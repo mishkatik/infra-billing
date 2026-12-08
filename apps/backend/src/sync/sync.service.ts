@@ -217,7 +217,6 @@ export class SyncService implements OnModuleInit {
               this.logger.log(`Sync "${name}" (${accountUuid}): imported ${imported} payment(s)`);
             }
           } catch (e) {
-            if (provider.kind === 'cloudru') throw e;
             this.logger.warn(
               `Payment import for "${name}" (${accountUuid}) skipped: ${e instanceof Error ? e.message : String(e)}`,
             );
