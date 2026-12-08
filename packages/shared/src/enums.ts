@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Connector kinds. API-backed: timeweb, hetzner, hostkey, netcup, hostbill, billmgr, selectel, 4vps, netlen, beget, porkbun, spaceship, vultr, linode, aeza, vdsina, cloudflare, stormwall, netangels, yandex, doubleservers, openrouter, hostup, hostvds, datapacket, tubehosting, gcore, nodehost, ishosting, akenai, aws. manual = no sync. */
+/** Connector kinds. API-backed: timeweb, hetzner, hostkey, netcup, hostbill, billmgr, selectel, 4vps, netlen, beget, porkbun, spaceship, vultr, linode, aeza, vdsina, cloudflare, stormwall, netangels, yandex, doubleservers, openrouter, hostup, hostvds, datapacket, tubehosting, gcore, nodehost, ishosting, akenai, aws, googlecloud. manual = no sync. */
 export const providerKindSchema = z.enum([
   'timeweb',
   'hetzner',
@@ -33,6 +33,7 @@ export const providerKindSchema = z.enum([
   'ishosting',
   'akenai',
   'aws',
+  'googlecloud',
   'manual',
 ]);
 export type ProviderKind = z.infer<typeof providerKindSchema>;
@@ -64,6 +65,7 @@ export const PROVIDER_KINDS_WITH_PAYMENT_IMPORT = [
   'ishosting',
   'akenai',
   'aws',
+  'googlecloud',
 ] as const satisfies readonly ProviderKind[];
 
 const paymentImportKindSet = new Set<string>(PROVIDER_KINDS_WITH_PAYMENT_IMPORT);
@@ -101,6 +103,7 @@ export const periodSchema = z.enum([
   'monthly',
   'yearly',
   'quarterly',
+  'weekly',
   'daily',
   'hourly',
   'onetime',

@@ -13,11 +13,13 @@ import {
   IconRefresh,
   IconRobot,
   IconUser,
+  IconUpload,
 } from '@tabler/icons-react';
-import { Fragment, type ReactNode, useCallback, useRef } from 'react';
+import { Fragment, type ReactNode, useCallback, useRef, useState } from 'react';
 import type { ProviderCredentialsReveal, YandexDiscover } from '@infra/shared';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { apiErrorMessage } from '@/api/client';
 import { revealAccountCredentials, type SecretField, useYandexDiscover } from '@/api/providers';
 import { NetcupAuthorizeButton } from '@/components/NetcupAuthorizeButton';
@@ -76,6 +78,91 @@ function SecretFormField({
         />
       )}
     />
+  );
+}
+
+const googleCloudKeySchema = z.object({
+  type: z.literal('service_account'),
+  client_email: z.string().email(),
+  private_key: z.string().min(1),
+  project_id: z.string().min(1).optional(),
+});
+
+function GoogleCloudKeyField({
+  form,
+  hasStored,
+  reveal,
+}: {
+  form: UseFormReturn<AccountFormValues>;
+  hasStored?: boolean;
+  reveal: (field: SecretField) => Promise<string>;
+}) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState('');
+
+  const selectFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      if (file.size > 64 * 1024) throw new Error('File too large');
+      const raw = await file.text();
+      const key = googleCloudKeySchema.parse(JSON.parse(raw));
+      form.setValue('token', raw, { shouldDirty: true, shouldValidate: true });
+      if (key.project_id && !form.getValues('projectName').trim()) {
+        form.setValue('projectName', key.project_id, { shouldDirty: true, shouldValidate: true });
+      }
+      setFileName(file.name);
+    } catch {
+      notifyError(t('providers.field.googleCloudInvalidFile'));
+    } finally {
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  };
+
+  return (
+    <Field
+      id="cred-token"
+      label={t('providers.field.googleCloudKey')}
+      description={t('providers.field.googleCloudKeyDesc')}
+      link="https://console.cloud.google.com/iam-admin/serviceaccounts"
+    >
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".json,application/json"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label={t('providers.field.googleCloudChooseFile')}
+            onChange={(event) => void selectFile(event.target.files?.[0])}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+          >
+            <IconUpload />
+            {t('providers.field.googleCloudChooseFile')}
+          </Button>
+          {fileName && (
+            <span className="min-w-0 break-all text-xs text-muted-foreground" role="status">
+              {t('providers.field.googleCloudFileSelected', { name: fileName })}
+            </span>
+          )}
+        </div>
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={hasStored}
+          reveal={reveal}
+          multiline
+          placeholder={t('providers.field.googleCloudPasteOptional')}
+        />
+      </div>
+    </Field>
   );
 }
 
@@ -1070,6 +1157,40 @@ export function ProviderCredentialFields({
             reveal={reveal}
           />
         </Field>
+      </>
+    );
+  }
+
+  if (kind === 'googlecloud') {
+    return (
+      <>
+        <GoogleCloudKeyField form={form} hasStored={storedSecrets?.hasToken} reveal={reveal} />
+        <Field
+          id="cred-project-name"
+          label={t('providers.field.googleCloudProject')}
+          description={t('providers.field.googleCloudProjectDesc')}
+        >
+          <Input
+            id="cred-project-name"
+            placeholder="my-project-id"
+            {...form.register('projectName')}
+          />
+        </Field>
+        <Field
+          id="cred-account-id"
+          label={t('providers.field.googleCloudTable')}
+          description={t('providers.field.googleCloudTableDesc')}
+          link="https://console.cloud.google.com/bigquery"
+        >
+          <Input
+            id="cred-account-id"
+            placeholder="my-project.billing_export.gcp_billing_export_resource_v1_…"
+            {...form.register('accountId')}
+          />
+        </Field>
+        <p className="text-xs text-muted-foreground">
+          {t('providers.field.googleCloudPermissions')}
+        </p>
       </>
     );
   }

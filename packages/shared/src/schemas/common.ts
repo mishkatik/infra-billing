@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-export const uuidSchema = z.string().uuid();
+/**
+ * Any 8-4-4-4-12 hex id. Not `z.uuid()`: zod v4 made that RFC 9562-strict, which rejects the
+ * fixed DEFAULT_PROJECT_UUID (00000000-0000-0000-0000-000000000001) — zod v3 accepted it.
+ */
+export const uuidSchema = z.guid();
 
 /** Currency code: ISO 4217 (RUB / USD / EUR) or a 4-letter crypto ticker (USDT). */
 export const currencySchema = z.string().regex(/^[A-Z]{3,4}$/, 'currency code');

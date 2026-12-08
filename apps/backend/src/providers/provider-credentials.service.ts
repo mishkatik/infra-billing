@@ -10,6 +10,7 @@ import {
   OpenRouterCredentials,
   parseOpenRouterCredentials,
 } from '@connectors/openrouter/openrouter.types';
+import { googleCloudCredentialsSchema } from '@connectors/googlecloud/googlecloud.types';
 import { HOSTVDS_BRANDS } from '@connectors/hostvds/hostvds.types';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
 import type { YandexCredentials } from '../connectors/yandex/yandex.types';
@@ -58,9 +59,12 @@ export class ProviderCredentialsService {
       const c = this.decodeCredentials(enc);
       return { username: c.username ?? null };
     }
-    if (kind === 'cloudflare') {
+    if (kind === 'cloudflare' || kind === 'googlecloud') {
       const c = this.decodeCredentials(enc);
-      return { accountId: c.accountId ?? null };
+      return {
+        accountId: c.accountId ?? null,
+        ...(kind === 'googlecloud' ? { projectName: c.projectName ?? null } : {}),
+      };
     }
     if (kind === 'hostbill' || kind === 'billmgr') {
       const c = this.decodeCredentials(enc);
@@ -110,6 +114,7 @@ export class ProviderCredentialsService {
     const c = this.decodeCredentials(enc);
     if (kind === '4vps' || kind === 'vdsina') return { hasToken: Boolean(c.token) };
     if (kind === 'cloudflare') return { hasToken: Boolean(c.apiToken) };
+    if (kind === 'googlecloud') return { hasToken: Boolean(c.token) };
     if (kind === 'porkbun') {
       return { hasToken: Boolean(c.apiKey), hasSecretKey: Boolean(c.secretApiKey) };
     }
@@ -187,6 +192,7 @@ export class ProviderCredentialsService {
     if (kind === '4vps' || kind === 'vdsina') {
       return c.token ? { token: c.token } : {};
     }
+    if (kind === 'googlecloud') return c.token ? { token: c.token } : {};
     if (kind === 'cloudflare') {
       return c.apiToken ? { token: c.apiToken } : {};
     }
@@ -476,6 +482,27 @@ export class ProviderCredentialsService {
         throw new BadRequestException('Provide both the Spaceship API key and secret');
       }
       return this.crypto.encrypt(JSON.stringify({ apiKey, apiSecret }));
+    }
+    if (kind === 'googlecloud') {
+      if (!dto.accountId && !dto.token && !dto.projectName) return null;
+      const base = this.decodeCredentials(existingEnc);
+      const parsed = googleCloudCredentialsSchema.safeParse({
+        accountId: dto.accountId ?? base.accountId,
+        projectName: dto.projectName ?? base.projectName,
+        token: dto.token ?? base.token,
+      });
+      if (!parsed.success) {
+        throw new BadRequestException(
+          'Provide a valid BigQuery billing export table and Google Cloud service account JSON key',
+        );
+      }
+      return this.crypto.encrypt(
+        JSON.stringify({
+          accountId: parsed.data.accountId,
+          projectName: parsed.data.projectName,
+          token: JSON.stringify(parsed.data.token),
+        }),
+      );
     }
     if (kind === 'aws') {
       if (!dto.token && !dto.secretKey) return null;

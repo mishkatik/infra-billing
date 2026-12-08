@@ -1,6 +1,6 @@
 {
   "name": "@infra/backend",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "private": true,
   "main": "dist/main.js",
   "bin": {
@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-cost-explorer": "^3.1176.0",
+    "@googleapis/bigquery": "^27.3.0",
+    "@googleapis/cloudasset": "^19.0.4",
     "@grpc/grpc-js": "^1.14.4",
     "@grpc/proto-loader": "^0.8.1",
     "@infra/shared": "*",

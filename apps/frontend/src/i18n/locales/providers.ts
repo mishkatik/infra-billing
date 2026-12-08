@@ -172,6 +172,21 @@ export const providers = {
       spaceshipApiKey: 'API key',
       spaceshipApiKeyDesc: 'Spaceship → API manager → New API key',
       spaceshipApiSecret: 'API secret',
+      googleCloudProject: 'Google Cloud project ID',
+      googleCloudProjectDesc:
+        'The project containing the resources to monitor. Filled from the JSON key if the field is empty; check it if the service account belongs to a different project.',
+      googleCloudKeyDesc:
+        'In Google Cloud Console, open IAM & Admin → Service Accounts → your account → Keys → Add key → Create new key → JSON. Choose the downloaded file below.',
+      googleCloudChooseFile: 'Choose JSON file',
+      googleCloudFileSelected: 'Selected: {{name}}',
+      googleCloudPasteOptional: 'Or paste the JSON key',
+      googleCloudInvalidFile: 'Choose a valid Google Cloud service account JSON key (up to 64 KB).',
+      googleCloudPermissions:
+        'Enable Cloud Asset API and grant Cloud Asset Viewer on the resource project. Grant BigQuery Job User on the export project and BigQuery Data Viewer on the export dataset. BigQuery storage and queries may incur charges.',
+      googleCloudTable: 'BigQuery detailed billing export table',
+      googleCloudTableDesc:
+        'Enable Detailed usage cost in Billing → Billing export → BigQuery export. In BigQuery, open the export dataset and copy the full table ID project.dataset.gcp_billing_export_resource_v1_…. Google creates it after export starts, which may take time. Costs are estimates based on the previous month or, if unavailable, the current month.',
+      googleCloudKey: 'Service account JSON key',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, attach an inline policy that allows only ce:GetCostAndUsage, then Security credentials → Create access key. Cost Explorer must be enabled in Billing and Cost Management; each sync makes one paid Cost Explorer API request ($0.01).',
@@ -198,6 +213,7 @@ export const providers = {
       vultrToken: 'Enter the Vultr API key',
       porkbunCreds: 'Enter the Porkbun API key and secret key',
       spaceshipCreds: 'Enter the Spaceship API key and secret',
+      googleCloudCreds: 'Enter the project ID, BigQuery export table and service account JSON key',
       awsCreds: 'Enter the AWS access key ID and secret access key',
       linodeToken: 'Enter the Linode API token',
       aezaToken: 'Enter the Aeza API key',
@@ -471,6 +487,22 @@ export const providers = {
       spaceshipApiKey: 'API-ключ',
       spaceshipApiKeyDesc: 'Spaceship → API manager → создать API-ключ',
       spaceshipApiSecret: 'API-секрет',
+      googleCloudProject: 'ID проекта Google Cloud',
+      googleCloudProjectDesc:
+        'Проект, ресурсы которого нужно отслеживать. Подставляется из JSON, если поле пустое; проверьте его, если сервисный аккаунт находится в другом проекте.',
+      googleCloudKeyDesc:
+        'В Google Cloud Console откройте IAM & Admin → Service Accounts → нужный аккаунт → Keys → Add key → Create new key → JSON. Выберите скачанный файл ниже.',
+      googleCloudChooseFile: 'Выбрать JSON-файл',
+      googleCloudFileSelected: 'Выбран: {{name}}',
+      googleCloudPasteOptional: 'Или вставьте JSON-ключ',
+      googleCloudInvalidFile:
+        'Выберите корректный JSON-ключ сервисного аккаунта Google Cloud размером до 64 КБ.',
+      googleCloudPermissions:
+        'Включите Cloud Asset API и выдайте Cloud Asset Viewer на проект ресурсов. Для проекта экспорта нужна роль BigQuery Job User, для датасета — BigQuery Data Viewer. Хранение и запросы BigQuery могут тарифицироваться.',
+      googleCloudTable: 'Таблица детального экспорта расходов BigQuery',
+      googleCloudTableDesc:
+        'Включите Detailed usage cost в Billing → Billing export → BigQuery export. В BigQuery откройте датасет экспорта и скопируйте полный ID таблицы project.dataset.gcp_billing_export_resource_v1_…. Google создаст её после запуска экспорта; это может занять время. Стоимость услуг — ориентир по прошлому месяцу или текущему, если данных за прошлый нет.',
+      googleCloudKey: 'JSON-ключ сервисного аккаунта',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, добавьте inline-политику только с ce:GetCostAndUsage, затем Security credentials → Create access key. Cost Explorer должен быть включён в Billing and Cost Management; каждый синк — один платный запрос к Cost Explorer API ($0.01).',
@@ -497,6 +529,8 @@ export const providers = {
       vultrToken: 'Укажите API-ключ Vultr',
       porkbunCreds: 'Укажите API-ключ и секретный ключ Porkbun',
       spaceshipCreds: 'Укажите API-ключ и секрет Spaceship',
+      googleCloudCreds:
+        'Укажите ID проекта, таблицу экспорта BigQuery и JSON-ключ сервисного аккаунта',
       awsCreds: 'Укажите access key ID и secret access key AWS',
       linodeToken: 'Укажите API-токен Linode',
       aezaToken: 'Укажите API-ключ Aeza',

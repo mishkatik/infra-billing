@@ -8,6 +8,7 @@ const DAYS_PER_MONTH = new Decimal(730).div(24); // ≈30.42, consistent with mo
 const TERM_PERIOD: Record<string, string> = {
   hour: 'hourly',
   day: 'daily',
+  week: 'weekly',
   month: 'monthly',
   quarter_year: 'quarterly',
   year: 'yearly',
@@ -18,7 +19,6 @@ const TERM_PERIOD: Record<string, string> = {
 // length of the term in months.
 const TERM_MONTHS: Record<string, Decimal> = {
   half_day: new Decimal('0.5').div(DAYS_PER_MONTH),
-  week: new Decimal(7).div(DAYS_PER_MONTH),
   half_year: new Decimal(6),
 };
 
@@ -34,7 +34,7 @@ function parseDate(s?: string): Date | undefined {
 }
 
 // Price + period from Aeza's paymentTerm. Direct periods keep the raw per-term price (money.ts
-// normalises them); the rare terms (half_day/week/half_year) are converted to a monthly cost here,
+// normalises them); the rare terms (half_day/half_year) are converted to a monthly cost here,
 // so the connector only ever emits periods money.ts understands.
 export function mapTerm(term: string, priceMinor: number): { cost: Decimal; period: string } {
   const price = toMajor(priceMinor);

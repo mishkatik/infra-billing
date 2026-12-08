@@ -49,6 +49,7 @@ const PERIOD_STEP: Partial<Record<Period, [number, ManipulateType]>> = {
   monthly: [1, 'month'],
   quarterly: [3, 'month'],
   yearly: [1, 'year'],
+  weekly: [1, 'week'],
   daily: [1, 'day'],
 };
 

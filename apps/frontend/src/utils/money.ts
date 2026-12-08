@@ -48,6 +48,8 @@ export function monthlyAmount(cost: string, period: Period): number {
       return c / 12;
     case 'quarterly':
       return c / 3;
+    case 'weekly':
+      return c * (HOURS_PER_MONTH / (24 * 7));
     case 'daily':
       return c * (HOURS_PER_MONTH / 24);
     case 'hourly':
