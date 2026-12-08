@@ -101,6 +101,7 @@ export const periodSchema = z.enum([
   'monthly',
   'yearly',
   'quarterly',
+  'weekly',
   'daily',
   'hourly',
   'onetime',

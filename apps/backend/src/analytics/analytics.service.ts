@@ -18,7 +18,7 @@ import { ServicesRepository } from '@repositories/services/services.repository';
 import { SettingsRepository } from '@repositories/settings/settings.repository';
 import { CurrencyService } from '../currency/currency.service';
 import { chargeSeverity } from '@common/billing-severity';
-import { isMeteredPeriod, monthlyCost } from '@common/money';
+import { isMeteredPeriod, monthlyCost, periodStep } from '@common/money';
 import { overdueDays } from '@common/overdue';
 import {
   burnFromMonthlyCost,
@@ -731,22 +731,4 @@ function tariffForMonth(
     );
   }
   return total;
-}
-
-function periodStep(period: string): { n: number; u: dayjs.ManipulateType } | null {
-  switch (period) {
-    case 'monthly':
-    case 'hourly':
-      return { n: 1, u: 'month' };
-    case 'quarterly':
-      return { n: 3, u: 'month' };
-    case 'daily':
-      return { n: 1, u: 'day' };
-    case 'yearly':
-      return { n: 1, u: 'year' };
-    case 'onetime':
-      return null;
-    default:
-      return { n: 1, u: 'month' };
-  }
 }

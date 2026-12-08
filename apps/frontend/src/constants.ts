@@ -1,7 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { type Period, type ProviderKind, SERVICE_TYPES, SUPPORTED_CURRENCIES } from '@infra/shared';
 
-const PERIODS: Period[] = ['monthly', 'yearly', 'quarterly', 'daily', 'hourly', 'onetime'];
+const PERIODS: Period[] = [
+  'monthly',
+  'yearly',
+  'quarterly',
+  'weekly',
+  'daily',
+  'hourly',
+  'onetime',
+];
 const PROVIDER_KINDS: ProviderKind[] = [
   'timeweb',
   'hetzner',

@@ -17,10 +17,11 @@ export type ServiceSortKey = (typeof SERVICE_SORT_KEYS)[number];
 const PERIOD_RANK: Record<Period, number> = {
   hourly: 0,
   daily: 1,
-  monthly: 2,
-  quarterly: 3,
-  yearly: 4,
-  onetime: 5,
+  weekly: 2,
+  monthly: 3,
+  quarterly: 4,
+  yearly: 5,
+  onetime: 6,
 };
 
 interface ServiceSortContext {
