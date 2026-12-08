@@ -38,7 +38,11 @@ export const providerAccountSchema = z.object({
   // form can prefill them.
   baseUrl: z.string().describe('API base URL').nullable().optional(),
   username: z.string().describe('Account username').nullable().optional(),
-  accountId: z.string().describe('Selectel account number').nullable().optional(),
+  accountId: z
+    .string()
+    .describe('Provider account ID or BigQuery billing export table')
+    .nullable()
+    .optional(),
   projectName: z.string().describe('Cloud project name').nullable().optional(),
   panelId: z.string().describe('Billing panel id').nullable().optional(),
   email: z.string().describe('Website sign-in email').nullable().optional(),
@@ -104,7 +108,11 @@ const credentialFields = {
   totpSecret: z.string().min(1).describe('TOTP secret seed').optional(),
   // Selectel: account number (Keystone domain) for the service user, and the optional Cloud
   // Platform project name (enables cloud/OpenStack server listing).
-  accountId: z.string().min(1).describe('Selectel account number').optional(),
+  accountId: z
+    .string()
+    .min(1)
+    .describe('Provider account ID or BigQuery billing export table')
+    .optional(),
   projectName: z.string().min(1).describe('Cloud project name').optional(),
   // 4VPS: panel id (which billing panel the API key belongs to). Combined with `token`.
   panelId: z.string().min(1).describe('Billing panel id').optional(),

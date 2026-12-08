@@ -1074,6 +1074,31 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'googlecloud') {
+    return (
+      <>
+        <Field
+          id="cred-account-id"
+          label={t('providers.field.googleCloudTable')}
+          description={t('providers.field.googleCloudTableDesc')}
+          link="https://console.cloud.google.com/bigquery"
+        >
+          <Input id="cred-account-id" {...form.register('accountId')} />
+        </Field>
+        <Field id="cred-token" label={t('providers.field.googleCloudKey')}>
+          <SecretFormField
+            form={form}
+            name="token"
+            id="cred-token"
+            hasStored={storedSecrets?.hasToken}
+            reveal={reveal}
+            multiline
+          />
+        </Field>
+      </>
+    );
+  }
+
   if (kind === 'aws') {
     return (
       <>
