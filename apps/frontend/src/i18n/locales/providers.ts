@@ -197,6 +197,13 @@ export const providers = {
       cloudRuTenantId: 'Object Storage tenant ID (optional)',
       cloudRuTenantIdDesc:
         'To list buckets: Storage → Object Storage → API settings. The key also needs an Object Storage role.',
+      vkCloudUsername: 'Login (email)',
+      vkCloudUsernameDesc:
+        'A VK Cloud user with API access enabled (project settings → API access). Viewer role is enough.',
+      vkCloudProjectId: 'Project ID',
+      vkCloudProjectIdDesc: 'OpenStack project ID from project settings → API access (Project ID).',
+      vkCloudPid: 'Project PID (optional)',
+      vkCloudPidDesc: 'The mcs… project identifier. Leave empty to take it from the project.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, attach an inline policy that allows only ce:GetCostAndUsage, then Security credentials → Create access key. Cost Explorer must be enabled in Billing and Cost Management; each sync makes one paid Cost Explorer API request ($0.01).',
@@ -225,6 +232,7 @@ export const providers = {
       spaceshipCreds: 'Enter the Spaceship API key and secret',
       googleCloudCreds: 'Enter the project ID, BigQuery export table and service account JSON key',
       cloudRuCreds: 'Enter the Cloud.ru agreement ID, Key ID and Key Secret',
+      vkCloudCreds: 'Enter the VK Cloud login, password and project ID',
       awsCreds: 'Enter the AWS access key ID and secret access key',
       linodeToken: 'Enter the Linode API token',
       aezaToken: 'Enter the Aeza API key',
@@ -525,6 +533,14 @@ export const providers = {
       cloudRuTenantId: 'Tenant ID Object Storage (необязательно)',
       cloudRuTenantIdDesc:
         'Для списка бакетов: «Хранение данных» → Object Storage → «Параметры работы с API». Ключу нужна и роль Object Storage.',
+      vkCloudUsername: 'Логин (email)',
+      vkCloudUsernameDesc:
+        'Пользователь VK Cloud с включённым доступом по API («Настройки проекта» → «Доступ по API»). Достаточно роли наблюдателя.',
+      vkCloudProjectId: 'Project ID',
+      vkCloudProjectIdDesc:
+        'ID проекта OpenStack из «Настройки проекта» → «Доступ по API» (Project ID).',
+      vkCloudPid: 'PID проекта (необязательно)',
+      vkCloudPidDesc: 'Идентификатор проекта вида mcs…. Если пусто — берётся из проекта.',
       awsAccessKeyId: 'Access key ID',
       awsAccessKeyIdDesc:
         'IAM → Users → Create user, добавьте inline-политику только с ce:GetCostAndUsage, затем Security credentials → Create access key. Cost Explorer должен быть включён в Billing and Cost Management; каждый синк — один платный запрос к Cost Explorer API ($0.01).',
@@ -554,6 +570,7 @@ export const providers = {
       googleCloudCreds:
         'Укажите ID проекта, таблицу экспорта BigQuery и JSON-ключ сервисного аккаунта',
       cloudRuCreds: 'Укажите ID договора, Key ID и Key Secret Cloud.ru',
+      vkCloudCreds: 'Укажите логин, пароль и Project ID VK Cloud',
       awsCreds: 'Укажите access key ID и secret access key AWS',
       linodeToken: 'Укажите API-токен Linode',
       aezaToken: 'Укажите API-ключ Aeza',

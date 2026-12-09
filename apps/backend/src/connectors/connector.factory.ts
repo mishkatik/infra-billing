@@ -47,6 +47,7 @@ import { TubeHostingConnector } from './tubehosting/tubehosting.connector';
 import type { TubeHostingCredentials } from './tubehosting/tubehosting.types';
 import { VdsinaConnector } from './vdsina/vdsina.connector';
 import type { VdsinaCredentials } from './vdsina/vdsina.types';
+import { VkCloudConnector } from './vkcloud/vkcloud.connector';
 import { VultrConnector } from './vultr/vultr.connector';
 import { YandexConnector } from './yandex/yandex.connector';
 import type { YandexCredentials } from './yandex/yandex.types';
@@ -151,6 +152,9 @@ export class ConnectorFactory {
         return new AkenaiConnector(token);
       case 'cloudru':
         return new CloudRuConnector(JSON.parse(token));
+      case 'vkcloud':
+        // VK Cloud secret is JSON: { username, password, projectId, pid? } (Keystone user).
+        return new VkCloudConnector(JSON.parse(token));
       case 'googlecloud':
         return new GoogleCloudConnector(JSON.parse(token));
       case 'aws':

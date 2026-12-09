@@ -164,6 +164,13 @@ export const MCP_OPERATIONS: McpOperationSpec[] = [
   },
   { name: 'payments.create', method: 'POST', path: API_PATH.PAYMENTS.ROOT, access: 'write' },
   {
+    name: 'payments.update',
+    method: 'PATCH',
+    path: API_PATH.PAYMENTS.BY_ID(ID),
+    access: 'write',
+    notes: 'Sets amountOverride, which sticks across syncs; null restores the recorded amount.',
+  },
+  {
     name: 'rates.set',
     method: 'POST',
     path: API_PATH.RATES.ROOT,

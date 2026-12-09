@@ -1,4 +1,5 @@
 import { IconChevronLeft, IconChevronRight, IconPlus } from '@tabler/icons-react';
+import type { Payment } from '@infra/shared';
 import dayjs from 'dayjs';
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,6 +10,7 @@ import {
   type PaymentFilter,
   useCreatePayment,
   useDeletePayment,
+  useUpdatePayment,
   usePayments,
 } from '@/api/payments';
 import { useProviders } from '@/api/providers';
@@ -24,6 +26,7 @@ import { trimMoney } from '@/utils/format';
 import { notifyError, notifySuccess } from '@/utils/notify';
 import { buildAccountIndex } from '@/utils/providerState';
 import { accountsOf, impliedAccount } from '../services/AccountSelect';
+import { PaymentAmountDialog } from './PaymentAmountDialog';
 import { PaymentFormModal } from './PaymentFormModal';
 import { PaymentsFilters } from './PaymentsFilters';
 import { PaymentsTable } from './PaymentsTable';
@@ -99,6 +102,8 @@ export function PaymentsPage() {
   const page = Math.min(rawPage, pageCount);
   const create = useCreatePayment();
   const del = useDeletePayment();
+  const update = useUpdatePayment();
+  const [editing, setEditing] = useState<Payment | null>(null);
   const [opened, { open, close }] = useDisclosure(false);
 
   const providerOptions = (providers ?? []).map((p) => ({ value: p.uuid, label: p.name }));
@@ -175,6 +180,17 @@ export function PaymentsPage() {
   };
   const filterActive = Object.values(filter).some((v) => v !== undefined);
 
+  const saveAmount = async (amountOverride: string | null) => {
+    if (!editing) return;
+    try {
+      await update.mutateAsync({ uuid: editing.uuid, amountOverride });
+      setEditing(null);
+      notifySuccess(t('payments.amountSaved'));
+    } catch (e) {
+      notifyError(apiErrorMessage(e));
+    }
+  };
+
   const doDelete = async (uuid: string) => {
     if (!window.confirm(t('payments.confirmDelete'))) return;
     try {
@@ -225,6 +241,7 @@ export function PaymentsPage() {
         total={total}
         accountOf={accountOf}
         serviceOf={serviceOf}
+        onEdit={setEditing}
         onDelete={doDelete}
       />
 
@@ -256,6 +273,13 @@ export function PaymentsPage() {
           </div>
         </div>
       )}
+
+      <PaymentAmountDialog
+        payment={editing}
+        isPending={update.isPending}
+        onSave={saveAmount}
+        onClose={() => setEditing(null)}
+      />
 
       <PaymentFormModal
         opened={opened}

@@ -44,11 +44,11 @@ const gap = 8;
 const strokeW = 2;
 
 const PANEL = {
-  dark: { r: 0x15, g: 0x15, b: 0x14, alpha: 1 },
+  dark: { r: 0x11, g: 0x12, b: 0x13, alpha: 1 },
   light: { r: 0xf4, g: 0xf4, b: 0xf1, alpha: 1 },
 };
 const HAIRLINE = {
-  dark: '#2d2d2a',
+  dark: '#252627',
   light: '#ebebe7',
 };
 

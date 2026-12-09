@@ -130,7 +130,7 @@ export class AnalyticsService {
     for (const p of payments) {
       if (p.type === 'charge' && accountsWithTopups.has(p.accountUuid)) continue;
       const base = this.currency.convert(
-        new Decimal(p.amount.toString()),
+        new Decimal((p.amountOverride ?? p.amount).toString()),
         p.currency,
         baseCurrency,
         history.ratesOn(p.paymentDate),
@@ -517,7 +517,7 @@ export class AnalyticsService {
       if (!actualBuckets.has(key) || key > currentKey) continue; // future-dated payments ignored
       // Same rate date as totalSpent — otherwise the KPI card and the chart disagree.
       const base = this.currency.convert(
-        new Decimal(p.amount.toString()),
+        new Decimal((p.amountOverride ?? p.amount).toString()),
         p.currency,
         baseCurrency,
         history.ratesOn(p.paymentDate),

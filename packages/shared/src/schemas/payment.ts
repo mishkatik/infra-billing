@@ -10,7 +10,12 @@ export const paymentSchema = z.object({
   providerUuid: uuidSchema.describe('Provider UUID'),
   accountUuid: uuidSchema.describe('Provider account UUID'),
   serviceUuid: uuidSchema.describe('Service UUID').nullable(),
-  amount: moneySchema.describe('Payment amount'),
+  amount: moneySchema.describe('Payment amount as recorded by the provider (or entered by hand)'),
+  amountOverride: moneySchema
+    .describe(
+      'Amount set by the owner instead of `amount`; kept across syncs, used in spend totals',
+    )
+    .nullable(),
   currency: currencySchema.describe('Currency code'),
   description: z.string().describe('Payment description').nullable(),
   paymentDate: isoDateSchema.describe('Payment date'),
@@ -45,6 +50,13 @@ export const createPaymentSchema = z
     message: 'Provide the account (or a single-account provider)',
   });
 export type CreatePayment = z.infer<typeof createPaymentSchema>;
+
+export const updatePaymentSchema = z.object({
+  amountOverride: moneySchema
+    .describe('Amount to count instead of the recorded one; null restores the recorded amount')
+    .nullable(),
+});
+export type UpdatePayment = z.infer<typeof updatePaymentSchema>;
 
 // How far apart a manual payment and its imported twin may be dated: a hand-entered date is often
 // the day the owner noticed the payment, not the day it settled.

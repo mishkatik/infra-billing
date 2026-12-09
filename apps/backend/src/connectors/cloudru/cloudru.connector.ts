@@ -2,6 +2,7 @@ import { createHash, createHmac } from 'node:crypto';
 import Decimal from 'decimal.js';
 import { z } from 'zod';
 import { createHttp, REQUEST_TIMEOUT_MS } from '../common/http';
+import { averageDailyCost } from '../common/usage';
 import type { Account, Connector, PaymentData, ServiceData } from '../connector.interface';
 
 export const cloudRuCredentialsSchema = z.object({
@@ -109,10 +110,16 @@ export class CloudRuConnector implements Connector {
   async fetchServices(signal: AbortSignal): Promise<ServiceData[]> {
     const headers = await this.auth(signal);
     const projects = await this.projects(headers, signal);
-    const cost = monthlyCostByResource(
-      await this.loadConsumption(signal),
+    const daily = averageDailyCost(
+      (await this.loadConsumption(signal)).flatMap((row) =>
+        row.resource_id
+          ? [{ resourceId: row.resource_id, day: row.usedate.slice(0, 10), amount: row.amount_nds }]
+          : [],
+      ),
       this.paymentReconciliationWindow.to,
+      COST_DAYS,
     );
+    const cost = new Map([...daily].map(([id, amount]) => [id, amount.times(30)]));
     const services: ServiceData[] = [];
 
     for (const project of projects) {
@@ -379,22 +386,4 @@ function vmMeta(vm: Vm, project: Project): Record<string, unknown> {
     ramGb: vm.flavor?.ram,
     ips: ips.filter(Boolean),
   };
-}
-
-/**
- * Monthly cost of each resource: its average billed day over the last COST_DAYS, times 30.
- * Days a resource ran only part of (created, deleted) pull the average down slightly.
- */
-export function monthlyCostByResource(rows: Consumption[], to: Date): Map<string, Decimal> {
-  const since = new Date(to.getTime() - COST_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const sums = new Map<string, { amount: Decimal; days: Set<string> }>();
-  for (const row of rows) {
-    const day = row.usedate.slice(0, 10);
-    if (!row.resource_id || day < since) continue;
-    const sum = sums.get(row.resource_id) ?? { amount: new Decimal(0), days: new Set<string>() };
-    sum.amount = sum.amount.plus(row.amount_nds);
-    sum.days.add(day);
-    sums.set(row.resource_id, sum);
-  }
-  return new Map([...sums].map(([id, { amount, days }]) => [id, amount.div(days.size).times(30)]));
 }

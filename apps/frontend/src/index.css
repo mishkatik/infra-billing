@@ -53,39 +53,42 @@
 }
 
 .dark {
-  --background: #151514;
-  --foreground: #ecebe6;
-  --card: #1e1e1c;
-  --card-foreground: #ecebe6;
-  --popover: #232321;
-  --popover-foreground: #ecebe6;
-  --primary: #ecebe6;
-  --primary-foreground: #151514;
-  --secondary: #2a2a27;
-  --secondary-foreground: #ecebe6;
-  --muted: #1a1a19;
-  --muted-foreground: #9e9d96;
-  --accent: #2a2a27;
-  --accent-foreground: #ecebe6;
-  --ink-2: #9e9d96;
-  --ink-3: #6c6b65;
+  /* Cool graphite neutrals based on Beszel's dark theme, a notch deeper; cards stay a step lighter than the canvas
+   * since ours have no borders; fields sit a
+   * clear step above dialogs so they read without outlines. */
+  --background: hsl(220 5% 7%);
+  --foreground: hsl(220 2% 97%);
+  --card: hsl(220 5% 9.5%);
+  --card-foreground: hsl(220 2% 97%);
+  --popover: hsl(220 5% 11%);
+  --popover-foreground: hsl(220 2% 97%);
+  --primary: hsl(220 2% 96%);
+  --primary-foreground: hsl(220 4% 10%);
+  --secondary: hsl(220 4% 15.5%);
+  --secondary-foreground: hsl(220 0% 98%);
+  --muted: hsl(220 5% 8%);
+  --muted-foreground: hsl(220 4% 67%);
+  --accent: hsl(220 5% 13.5%);
+  --accent-foreground: hsl(220 2% 98%);
+  --ink-2: hsl(220 4% 67%);
+  --ink-3: hsl(220 3% 46%);
   --slate: #a3b3c4;
-  --ok: #92b095;
-  --warn: #cfa968;
-  --destructive: #e0806a;
-  --destructive-foreground: #151514;
-  --fail-bg: #2b1f1b;
-  --border: #2d2d2a;
-  --hairline: #262624;
-  --input: #34342f;
-  --field: #262624;
+  --ok: hsl(140 28% 56%);
+  --warn: hsl(40 55% 60%);
+  --destructive: hsl(8 60% 64%);
+  --destructive-foreground: hsl(220 4% 10%);
+  --fail-bg: hsl(8 22% 12%);
+  --border: hsl(220 3% 15%);
+  --hairline: hsl(220 3% 12.5%);
+  --input: hsl(220 4% 21%);
+  --field: hsl(220 4% 15%);
   --ring: #a3b3c4;
-  --overlay: rgba(0, 0, 0, 0.55);
-  --sidebar: #1e1e1c;
-  --sidebar-foreground: #ecebe6;
-  --sidebar-primary: #ecebe6;
-  --sidebar-primary-foreground: #151514;
-  --sidebar-accent: #2a2a27;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --sidebar: hsl(220 5% 9.5%);
+  --sidebar-foreground: hsl(220 2% 97%);
+  --sidebar-primary: hsl(220 2% 96%);
+  --sidebar-primary-foreground: hsl(220 4% 10%);
+  --sidebar-accent: hsl(220 4% 14%);
   --sidebar-accent-foreground: #a3b3c4;
   --sidebar-border: transparent;
   --sidebar-ring: #a3b3c4;

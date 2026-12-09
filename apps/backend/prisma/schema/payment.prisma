@@ -6,6 +6,9 @@ model Payment {
   accountUuid  String   @map("account_uuid")
   serviceUuid  String?  @map("service_uuid")
   amount       Decimal  @map("amount") @db.Decimal(14, 2)
+  // Owner's own figure (e.g. their share of a split bill). Sync only ever writes `amount`, so the
+  // override survives re-imports; spend totals use it when set.
+  amountOverride Decimal? @map("amount_override") @db.Decimal(14, 2)
   currency     String   @map("currency")
   description  String?  @map("description")
   paymentDate  DateTime @map("payment_date")

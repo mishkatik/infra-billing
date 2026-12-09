@@ -38,6 +38,12 @@ export const payments = {
     fieldDescription: 'Description',
     created: 'Payment added',
     confirmDelete: 'Delete payment?',
+    editAmountTitle: 'Edit amount',
+    editAmountText:
+      'Recorded amount: {{amount}}. Yours is counted in spend instead and survives syncs.',
+    restoreAmount: 'Restore recorded',
+    amountSaved: 'Amount saved',
+    amountRecorded: 'Edited. Recorded: {{amount}}',
   },
   ru: {
     title: 'Платежи',
@@ -77,5 +83,11 @@ export const payments = {
     fieldDescription: 'Описание',
     created: 'Платёж добавлен',
     confirmDelete: 'Удалить платёж?',
+    editAmountTitle: 'Изменить сумму',
+    editAmountText:
+      'Записано: {{amount}}. В расходах будет учитываться ваша сумма, синк её не перезапишет.',
+    restoreAmount: 'Вернуть исходную',
+    amountSaved: 'Сумма сохранена',
+    amountRecorded: 'Изменено. Записано: {{amount}}',
   },
 };

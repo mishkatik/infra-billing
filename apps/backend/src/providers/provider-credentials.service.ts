@@ -13,6 +13,7 @@ import {
 import { cloudRuCredentialsSchema } from '@connectors/cloudru/cloudru.connector';
 import { googleCloudCredentialsSchema } from '@connectors/googlecloud/googlecloud.types';
 import { HOSTVDS_BRANDS } from '@connectors/hostvds/hostvds.types';
+import { vkCloudCredentialsSchema } from '@connectors/vkcloud/vkcloud.connector';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
 import type { YandexCredentials } from '../connectors/yandex/yandex.types';
 import { CryptoService } from '../crypto/crypto.service';
@@ -77,6 +78,15 @@ export class ProviderCredentialsService {
       const c = this.decodeCredentials(enc);
       return { baseUrl: c.baseUrl ?? null, username: c.username ?? null, email: c.email ?? null };
     }
+    if (kind === 'vkcloud') {
+      // The form's generic account and project fields carry the OpenStack project ID and the PID.
+      const c = this.decodeCredentials(enc);
+      return {
+        username: c.username ?? null,
+        accountId: c.projectId ?? null,
+        projectName: c.pid ?? null,
+      };
+    }
     return {};
   }
 
@@ -133,7 +143,7 @@ export class ProviderCredentialsService {
     if (kind === 'yandex') {
       return { hasToken: Boolean(c.keyId && c.serviceAccountId && c.privateKey) };
     }
-    if (kind === 'selectel') {
+    if (kind === 'selectel' || kind === 'vkcloud') {
       return { hasPassword: Boolean(c.password) };
     }
     if (kind === 'hostvds') {
@@ -241,7 +251,7 @@ export class ProviderCredentialsService {
         ),
       };
     }
-    if (kind === 'selectel') {
+    if (kind === 'selectel' || kind === 'vkcloud') {
       return c.password ? { password: c.password } : {};
     }
     if (kind === 'hostvds') {
@@ -373,6 +383,21 @@ export class ProviderCredentialsService {
       const projectName = dto.projectName ?? base.projectName;
       if (projectName) creds.projectName = projectName;
       return this.crypto.encrypt(JSON.stringify(creds));
+    }
+    if (kind === 'vkcloud') {
+      // Keystone user: JSON { username, password, projectId, pid? }; merge edits.
+      if (!dto.username && !dto.password && !dto.accountId && !dto.projectName) return null;
+      const base = this.decodeCredentials(existingEnc);
+      const parsed = vkCloudCredentialsSchema.safeParse({
+        username: dto.username ?? base.username,
+        password: dto.password ?? base.password,
+        projectId: dto.accountId ?? base.projectId,
+        pid: dto.projectName ?? base.pid,
+      });
+      if (!parsed.success) {
+        throw new BadRequestException('Provide the VK Cloud login, password and project ID');
+      }
+      return this.crypto.encrypt(JSON.stringify(parsed.data));
     }
     if (kind === 'hostvds') {
       // OpenStack user from the panel's API tab: JSON { username, password, baseUrl?, email?,
