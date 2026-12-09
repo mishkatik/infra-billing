@@ -1,5 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreatePayment, PaginatedPayments, Payment, PaymentType } from '@infra/shared';
+import type {
+  CreatePayment,
+  PaginatedPayments,
+  Payment,
+  PaymentType,
+  UpdatePayment,
+} from '@infra/shared';
 import { api } from './client';
 import { API_PATH, isoDateSchema, paymentTypeSchema, uuidSchema } from '@infra/shared';
 
@@ -65,6 +71,18 @@ export function useCreatePayment() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['payments'] });
       qc.invalidateQueries({ queryKey: ['services'] });
+      qc.invalidateQueries({ queryKey: ['analytics'] });
+    },
+  });
+}
+
+export function useUpdatePayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ uuid, ...dto }: UpdatePayment & { uuid: string }) =>
+      (await api.patch<Payment>(API_PATH.PAYMENTS.BY_ID(uuid), dto)).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['payments'] });
       qc.invalidateQueries({ queryKey: ['analytics'] });
     },
   });

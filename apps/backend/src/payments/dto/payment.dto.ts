@@ -5,10 +5,13 @@ import {
   paginatedPaymentsSchema,
   paymentSchema,
   paymentTypeSchema,
+  updatePaymentSchema,
   uuidSchema,
 } from '@infra/shared';
 
 export class CreatePaymentDto extends createZodDto(createPaymentSchema) {}
+
+export class UpdatePaymentDto extends createZodDto(updatePaymentSchema) {}
 
 export class PaymentDto extends createZodDto(paymentSchema) {}
 

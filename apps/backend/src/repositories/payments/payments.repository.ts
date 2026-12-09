@@ -118,6 +118,10 @@ export class PaymentsRepository {
     return this.prisma.payment.create({ data });
   }
 
+  setAmountOverride(uuid: string, amountOverride: string | null) {
+    return this.prisma.payment.update({ where: { uuid }, data: { amountOverride } });
+  }
+
   /** Idempotent import upsert by (accountUuid, externalId); manual payments are never touched. */
   upsertExternal(
     accountUuid: string,

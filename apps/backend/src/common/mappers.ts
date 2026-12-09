@@ -160,6 +160,7 @@ export function mapPayment(p: Payment): PaymentDto {
     accountUuid: p.accountUuid,
     serviceUuid: p.serviceUuid,
     amount: decimalToString(p.amount)!,
+    amountOverride: decimalToString(p.amountOverride),
     currency: p.currency,
     description: p.description,
     paymentDate: dateToIso(p.paymentDate)!,

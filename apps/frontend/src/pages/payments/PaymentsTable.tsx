@@ -1,5 +1,5 @@
 import type { Payment, Service } from '@infra/shared';
-import { IconTrash } from '@tabler/icons-react';
+import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CardHeadRow } from '@/components/ink/CardHeadRow';
@@ -37,6 +37,7 @@ interface PaymentsTableProps {
   total: number;
   accountOf: (accountUuid: string) => AccountRef | undefined;
   serviceOf: (uuid: string) => Service | undefined;
+  onEdit: (payment: Payment) => void;
   onDelete: (uuid: string) => void;
 }
 
@@ -85,6 +86,7 @@ export function PaymentsTable({
   total,
   accountOf,
   serviceOf,
+  onEdit,
   onDelete,
 }: PaymentsTableProps) {
   const { t } = useTranslation();
@@ -103,7 +105,7 @@ export function PaymentsTable({
               <TableHead className="text-right">{t('payments.colAmount')}</TableHead>
               <TableHead>{t('payments.colSource')}</TableHead>
               <TableHead>{t('payments.colDescription')}</TableHead>
-              <TableHead className="w-10 pr-6" />
+              <TableHead className="w-16 pr-6" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -135,7 +137,25 @@ export function PaymentsTable({
                       {p.type === 'charge' ? t('payments.typeCharge') : t('payments.typeTopup')}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">{formatMoney(p.amount, p.currency)}</TableCell>
+                  <TableCell className="text-right">
+                    {p.amountOverride === null ? (
+                      formatMoney(p.amount, p.currency)
+                    ) : (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex items-center gap-1">
+                            <IconPencil className="size-3.5 text-ink-3" stroke={1.5} />
+                            {formatMoney(p.amountOverride, p.currency)}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t('payments.amountRecorded', {
+                            amount: formatMoney(p.amount, p.currency),
+                          })}
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </TableCell>
                   <TableCell className="text-[13px] text-ink-2">
                     {p.externalId != null ? (
                       <span title={p.externalId}>{t('payments.sourceAuto')}</span>
@@ -153,7 +173,16 @@ export function PaymentsTable({
                     )}
                   </TableCell>
                   <TableCell className="pr-6">
-                    <div className="flex justify-end">
+                    <div className="flex justify-end gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-ink-3 hover:text-foreground"
+                        aria-label={t('payments.editAmountTitle')}
+                        onClick={() => onEdit(p)}
+                      >
+                        <IconPencil />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon-xs"

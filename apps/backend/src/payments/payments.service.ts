@@ -5,7 +5,7 @@ import { ProviderAccountsRepository } from '@repositories/provider-accounts/prov
 import { ServicesRepository } from '@repositories/services/services.repository';
 import { mapPayment } from '@common/mappers';
 import { resolveAccountOwner } from '../services/account-owner';
-import { CreatePaymentDto, PaymentQueryDto } from './dto/payment.dto';
+import { CreatePaymentDto, PaymentQueryDto, UpdatePaymentDto } from './dto/payment.dto';
 
 @Injectable()
 export class PaymentsService {
@@ -35,6 +35,11 @@ export class PaymentsService {
       type: dto.type ?? 'topup',
     });
     return mapPayment(p);
+  }
+
+  async update(uuid: string, dto: UpdatePaymentDto): Promise<PaymentDto> {
+    if (!(await this.payments.exists(uuid))) throw new NotFoundException('Payment not found');
+    return mapPayment(await this.payments.setAmountOverride(uuid, dto.amountOverride));
   }
 
   async remove(uuid: string): Promise<void> {

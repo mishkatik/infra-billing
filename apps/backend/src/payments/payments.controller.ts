@@ -6,6 +6,7 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   PaginatedPaymentsDto,
   PaymentDto,
   PaymentQueryDto,
+  UpdatePaymentDto,
 } from './dto/payment.dto';
 
 @ApiBearerAuth()
@@ -45,6 +47,13 @@ export class PaymentsController {
   @ApiCreatedResponse({ type: PaymentDto })
   create(@Body() dto: CreatePaymentDto) {
     return this.payments.create(dto);
+  }
+
+  @Patch(API_SUB.BY_ID)
+  @ApiOperation({ summary: 'Override the counted amount of a payment (kept across syncs)' })
+  @ApiOkResponse({ type: PaymentDto })
+  update(@Param(ID_PARAM, ParseUUIDPipe) uuid: string, @Body() dto: UpdatePaymentDto) {
+    return this.payments.update(uuid, dto);
   }
 
   @Delete(API_SUB.BY_ID)
