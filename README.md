@@ -18,14 +18,14 @@
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru.
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
   Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel),
   пополнения и счета (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp,
-  NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
+  NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru, VK Cloud), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
   по будущим списаниям, ближайшие списания с подсветкой критичности.
 - **Мультивалютность:** суммы в своей валюте, конвертация к базовой; курсы ЦБ РФ или ручные.
@@ -468,6 +468,14 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   продуктам. Цена услуги — средние сутки потребления за 30 дней × 30. Чтобы видеть бакеты Object
   Storage, укажите tenant ID (Object Storage → «Параметры работы с API»); ключу нужна роль Object Storage.
   Пополнения не импортируются.
+- **VK Cloud** — включите [доступ по API](https://cloud.vk.ru/docs/ru/tools-for-using-services/api/rest-api/enable-api)
+  и введите логин и пароль пользователя проекта и Project ID («Настройки проекта» → «Доступ по API»).
+  PID проекта (`mcs…`) необязателен. Синкаются баланс лицевого счёта (бонусный не учитывается), ВМ
+  (диски и плавающие IP входят в цену своей ВМ), остальные ресурсы с потреблением (бакеты, кластеры,
+  отключённые диски) и списания в рублях за последние 30 завершённых дней, суммарно по дням и
+  услугам; оплаченное бонусами в списания не попадает. Биллинг почасовой с баланса, как у Selectel:
+  цена услуги — средние сутки потребления (деньги и бонусы) с периодом «день», поэтому VK Cloud
+  попадает в прогноз «баланс закончится». Учитывается только московский регион. Пополнения не импортируются.
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

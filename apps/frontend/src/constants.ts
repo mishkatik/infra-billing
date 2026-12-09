@@ -45,6 +45,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'aws',
   'googlecloud',
   'cloudru',
+  'vkcloud',
   'manual',
 ];
 

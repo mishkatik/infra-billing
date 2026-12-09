@@ -1260,6 +1260,48 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'vkcloud') {
+    return (
+      <>
+        <Field
+          id="cred-username"
+          label={t('providers.field.vkCloudUsername')}
+          description={t('providers.field.vkCloudUsernameDesc')}
+          link="https://cloud.vk.ru/docs/ru/tools-for-using-services/api/rest-api/enable-api"
+        >
+          <Input id="cred-username" {...form.register('username')} />
+        </Field>
+        <Field id="cred-password" label={t('providers.field.password')}>
+          <SecretFormField
+            form={form}
+            name="password"
+            id="cred-password"
+            hasStored={storedSecrets?.hasPassword}
+            reveal={reveal}
+          />
+        </Field>
+        <Field
+          id="cred-account-id"
+          label={t('providers.field.vkCloudProjectId')}
+          description={t('providers.field.vkCloudProjectIdDesc')}
+        >
+          <Input id="cred-account-id" {...form.register('accountId')} />
+        </Field>
+        <Field
+          id="cred-project-name"
+          label={t('providers.field.vkCloudPid')}
+          description={t('providers.field.vkCloudPidDesc')}
+        >
+          <Input
+            id="cred-project-name"
+            placeholder="mcs1234567890"
+            {...form.register('projectName')}
+          />
+        </Field>
+      </>
+    );
+  }
+
   if (kind === 'aws') {
     return (
       <>
