@@ -50,7 +50,10 @@ export class PaymentsController {
   }
 
   @Patch(API_SUB.BY_ID)
-  @ApiOperation({ summary: 'Override the counted amount of a payment (kept across syncs)' })
+  @ApiOperation({
+    summary:
+      "Override the counted amount of a payment (kept across syncs) or edit a manual one's description",
+  })
   @ApiOkResponse({ type: PaymentDto })
   update(@Param(ID_PARAM, ParseUUIDPipe) uuid: string, @Body() dto: UpdatePaymentDto) {
     return this.payments.update(uuid, dto);

@@ -168,7 +168,9 @@ export const MCP_OPERATIONS: McpOperationSpec[] = [
     method: 'PATCH',
     path: API_PATH.PAYMENTS.BY_ID(ID),
     access: 'write',
-    notes: 'Sets amountOverride, which sticks across syncs; null restores the recorded amount.',
+    notes:
+      'Sets amountOverride, which sticks across syncs; null restores the recorded amount. ' +
+      'description is editable on manual payments only (externalId null).',
   },
   {
     name: 'rates.set',

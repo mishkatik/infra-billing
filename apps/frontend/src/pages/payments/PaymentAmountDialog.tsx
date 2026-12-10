@@ -1,4 +1,4 @@
-import { moneySchema, type Payment } from '@infra/shared';
+import { moneySchema, type Payment, type UpdatePayment } from '@infra/shared';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -11,12 +11,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { formatMoney, trimMoney } from '@/utils/format';
 
 interface PaymentAmountDialogProps {
   payment: Payment | null;
   isPending: boolean;
-  onSave: (amountOverride: string | null) => void;
+  onSave: (dto: UpdatePayment) => void;
   onClose: () => void;
 }
 
@@ -28,15 +30,19 @@ export function PaymentAmountDialog({
 }: PaymentAmountDialogProps) {
   const { t } = useTranslation();
   const [value, setValue] = useState('');
+  const [description, setDescription] = useState('');
   const [error, setError] = useState(false);
   // Keep the last payment while the dialog fades out after the parent nulls it.
   const last = useRef(payment);
   if (payment && payment !== last.current) {
     last.current = payment;
     setValue(payment.amountOverride ?? payment.amount);
+    setDescription(payment.description ?? '');
     setError(false);
   }
   const shown = last.current;
+  // Sync rewrites imported payments' descriptions, so only hand-entered ones get the field.
+  const manual = shown?.externalId === null;
 
   const save = () => {
     const amount = trimMoney(value.replace(',', '.'));
@@ -45,7 +51,10 @@ export function PaymentAmountDialog({
       return;
     }
     // Typing the recorded amount back is the same as dropping the override.
-    onSave(shown && amount === trimMoney(shown.amount) ? null : amount);
+    onSave({
+      amountOverride: shown && amount === trimMoney(shown.amount) ? null : amount,
+      ...(manual && { description: description.trim() || null }),
+    });
   };
 
   return (
@@ -59,7 +68,9 @@ export function PaymentAmountDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>{t('payments.editAmountTitle')}</DialogTitle>
+            <DialogTitle>
+              {t(manual ? 'payments.editPaymentTitle' : 'payments.editAmountTitle')}
+            </DialogTitle>
             <DialogDescription>
               {shown &&
                 t('payments.editAmountText', {
@@ -81,6 +92,17 @@ export function PaymentAmountDialog({
             />
             {error && <p className="text-xs text-destructive">{t('validation.amountFormat')}</p>}
           </div>
+          {manual && (
+            <div className="space-y-1.5">
+              <Label htmlFor="payment-edit-description">{t('payments.fieldDescription')}</Label>
+              <Textarea
+                id="payment-edit-description"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+          )}
           <DialogFooter className="flex-row flex-wrap gap-1.5 sm:justify-end">
             {shown?.amountOverride != null && (
               <Button
@@ -88,7 +110,7 @@ export function PaymentAmountDialog({
                 variant="ghost"
                 className="mr-auto"
                 disabled={isPending}
-                onClick={() => onSave(null)}
+                onClick={() => onSave({ amountOverride: null })}
               >
                 {t('payments.restoreAmount')}
               </Button>

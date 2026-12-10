@@ -54,7 +54,13 @@ export type CreatePayment = z.infer<typeof createPaymentSchema>;
 export const updatePaymentSchema = z.object({
   amountOverride: moneySchema
     .describe('Amount to count instead of the recorded one; null restores the recorded amount')
-    .nullable(),
+    .nullable()
+    .optional(),
+  description: z
+    .string()
+    .describe('Payment description; manual payments only (sync rewrites imported ones)')
+    .nullable()
+    .optional(),
 });
 export type UpdatePayment = z.infer<typeof updatePaymentSchema>;
 

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PaginatedPayments, Payment as PaymentDto } from '@infra/shared';
 import { PaymentsRepository } from '@repositories/payments/payments.repository';
 import { ProviderAccountsRepository } from '@repositories/provider-accounts/provider-accounts.repository';
@@ -38,8 +38,16 @@ export class PaymentsService {
   }
 
   async update(uuid: string, dto: UpdatePaymentDto): Promise<PaymentDto> {
-    if (!(await this.payments.exists(uuid))) throw new NotFoundException('Payment not found');
-    return mapPayment(await this.payments.setAmountOverride(uuid, dto.amountOverride));
+    const found = await this.payments.findExternalId(uuid);
+    if (!found) throw new NotFoundException('Payment not found');
+    // Sync rewrites the description of imported payments, so an edit there would not stick.
+    if (dto.description !== undefined && found.externalId !== null) {
+      throw new BadRequestException('Only manual payments have an editable description');
+    }
+    const description = dto.description === undefined ? undefined : dto.description?.trim() || null;
+    return mapPayment(
+      await this.payments.update(uuid, { amountOverride: dto.amountOverride, description }),
+    );
   }
 
   async remove(uuid: string): Promise<void> {

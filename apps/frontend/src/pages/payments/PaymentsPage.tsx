@@ -1,5 +1,5 @@
 import { IconChevronLeft, IconChevronRight, IconPlus } from '@tabler/icons-react';
-import type { Payment } from '@infra/shared';
+import type { Payment, UpdatePayment } from '@infra/shared';
 import dayjs from 'dayjs';
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -180,12 +180,14 @@ export function PaymentsPage() {
   };
   const filterActive = Object.values(filter).some((v) => v !== undefined);
 
-  const saveAmount = async (amountOverride: string | null) => {
+  const saveAmount = async (dto: UpdatePayment) => {
     if (!editing) return;
     try {
-      await update.mutateAsync({ uuid: editing.uuid, amountOverride });
+      await update.mutateAsync({ uuid: editing.uuid, ...dto });
       setEditing(null);
-      notifySuccess(t('payments.amountSaved'));
+      notifySuccess(
+        t(editing.externalId === null ? 'payments.paymentSaved' : 'payments.amountSaved'),
+      );
     } catch (e) {
       notifyError(apiErrorMessage(e));
     }
