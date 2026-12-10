@@ -12,6 +12,18 @@ export interface PaymentFilters {
   to?: Date;
 }
 
+function paymentWhere(filters: PaymentFilters): Prisma.PaymentWhereInput {
+  const where: Prisma.PaymentWhereInput = {};
+  if (filters.providerUuid) where.providerUuid = filters.providerUuid;
+  if (filters.accountUuid) where.accountUuid = filters.accountUuid;
+  if (filters.serviceUuid) where.serviceUuid = filters.serviceUuid;
+  if (filters.type) where.type = filters.type;
+  if (filters.from || filters.to) {
+    where.paymentDate = { gte: filters.from, lte: filters.to };
+  }
+  return where;
+}
+
 /** Fields refreshed on every re-import of an external payment record. */
 interface ExternalPaymentData {
   amount: string;
@@ -81,19 +93,20 @@ export class PaymentsRepository {
     return map;
   }
 
+  /** Every payment matching the filters, newest first (for paging done by the caller). */
+  listFiltered(filters: PaymentFilters) {
+    return this.prisma.payment.findMany({
+      where: paymentWhere(filters),
+      orderBy: { paymentDate: 'desc' },
+    });
+  }
+
   async listPaginated(
     filters: PaymentFilters,
     page: number,
     pageSize: number,
   ): Promise<{ rows: Payment[]; total: number }> {
-    const where: Prisma.PaymentWhereInput = {};
-    if (filters.providerUuid) where.providerUuid = filters.providerUuid;
-    if (filters.accountUuid) where.accountUuid = filters.accountUuid;
-    if (filters.serviceUuid) where.serviceUuid = filters.serviceUuid;
-    if (filters.type) where.type = filters.type;
-    if (filters.from || filters.to) {
-      where.paymentDate = { gte: filters.from, lte: filters.to };
-    }
+    const where = paymentWhere(filters);
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.payment.findMany({
         where,

@@ -30,6 +30,13 @@ export const paymentQuerySchema = z.object({
   type: paymentTypeSchema.optional().describe('Only top-ups (topup) or only charges (charge)'),
   from: queryDateSchema.optional().describe('Payment date on or after (ISO 8601)'),
   to: queryDateSchema.optional().describe('Payment date on or before (ISO 8601)'),
+  collapseCharges: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true')
+    .describe(
+      'Fold 3+ charges of one service in one UTC month into a group row (count, amount, items)',
+    ),
   page: z.coerce.number().int().min(1).default(1).describe('Page number, from 1'),
   pageSize: z.coerce.number().int().min(1).max(200).default(50).describe('Page size'),
 });

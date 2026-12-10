@@ -46,6 +46,11 @@ export const payments = {
     amountSaved: 'Amount saved',
     paymentSaved: 'Payment saved',
     amountRecorded: 'Edited. Recorded: {{amount}}',
+    collapseCharges: 'Fold daily charges',
+    collapseChargesHint: '3 or more charges of a service in a month become one row',
+    groupCount: 'charges: {{count}}',
+    expandGroup: 'Show charges',
+    collapseGroup: 'Hide charges',
   },
   ru: {
     title: 'Платежи',
@@ -93,5 +98,10 @@ export const payments = {
     amountSaved: 'Сумма сохранена',
     paymentSaved: 'Платёж сохранён',
     amountRecorded: 'Изменено. Записано: {{amount}}',
+    collapseCharges: 'Сворачивать посуточные списания',
+    collapseChargesHint: 'От 3 списаний сервиса за месяц — одной строкой',
+    groupCount: 'списаний: {{count}}',
+    expandGroup: 'Показать списания',
+    collapseGroup: 'Скрыть списания',
   },
 };

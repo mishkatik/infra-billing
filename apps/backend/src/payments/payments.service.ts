@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PaginatedPayments, Payment as PaymentDto } from '@infra/shared';
+import { CollapsedPayments, PaginatedPayments, Payment as PaymentDto } from '@infra/shared';
 import { PaymentsRepository } from '@repositories/payments/payments.repository';
 import { ProviderAccountsRepository } from '@repositories/provider-accounts/provider-accounts.repository';
 import { ServicesRepository } from '@repositories/services/services.repository';
+import { collapseCharges } from '@common/charge-groups';
 import { mapPayment } from '@common/mappers';
 import { resolveAccountOwner } from '../services/account-owner';
 import { CreatePaymentDto, PaymentQueryDto, UpdatePaymentDto } from './dto/payment.dto';
@@ -15,9 +16,15 @@ export class PaymentsService {
     private readonly services: ServicesRepository,
   ) {}
 
-  async list(query: PaymentQueryDto): Promise<PaginatedPayments> {
+  async list(query: PaymentQueryDto): Promise<PaginatedPayments | CollapsedPayments> {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 50;
+    if (query.collapseCharges) {
+      // shortcut: groups are built in memory over every matching row (~2k in practice); move the
+      // grouping into SQL if the ledger grows to hundreds of thousands of rows.
+      const rows = collapseCharges(await this.payments.listFiltered(query));
+      return { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length };
+    }
     const { rows, total } = await this.payments.listPaginated(query, page, pageSize);
     return { items: rows.map(mapPayment), total };
   }

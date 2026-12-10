@@ -36,7 +36,11 @@ export class PaymentsController {
 
   @Get()
   @ApiOperation({ summary: 'List payments' })
-  @ApiOkResponse({ type: PaginatedPaymentsDto })
+  @ApiOkResponse({
+    type: PaginatedPaymentsDto,
+    description:
+      'With collapseCharges=true, items also hold charge groups: { month, count, amount, items, … }',
+  })
   list(@Query() query: PaymentQueryDto) {
     return this.payments.list(query);
   }

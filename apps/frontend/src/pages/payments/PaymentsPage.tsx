@@ -11,7 +11,7 @@ import {
   useCreatePayment,
   useDeletePayment,
   useUpdatePayment,
-  usePayments,
+  usePaymentRows,
 } from '@/api/payments';
 import { useProviders } from '@/api/providers';
 import { useServices } from '@/api/services';
@@ -91,7 +91,15 @@ export function PaymentsPage() {
     : !filter.from && !filter.to
       ? 'all'
       : null;
-  const { data, isLoading } = usePayments(filter, { page: rawPage, pageSize: PAGE_SIZE });
+  const [{ collapse }, setCollapse] = usePersistedState<{ collapse: boolean }>(
+    'payments-collapse',
+    (raw) =>
+      typeof (raw as { collapse?: unknown })?.collapse === 'boolean'
+        ? (raw as { collapse: boolean })
+        : null,
+    { collapse: false },
+  );
+  const { data, isLoading } = usePaymentRows(filter, rawPage, PAGE_SIZE, collapse);
   const payments = data?.items ?? [];
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -228,6 +236,11 @@ export function PaymentsPage() {
               filter={filter}
               setFilter={setFilterFromPopover}
               providers={providers}
+              collapse={collapse}
+              setCollapse={(v) => {
+                setCollapse({ collapse: v });
+                setRawPage(1);
+              }}
             />
             <Button size="sm" onClick={openCreate} disabled={providerOptions.length === 0}>
               <IconPlus className="size-4" />

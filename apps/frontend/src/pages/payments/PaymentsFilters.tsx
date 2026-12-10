@@ -9,18 +9,30 @@ import { ProviderCombobox } from '@/components/ProviderCombobox';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
 import { toIso } from './paymentForm';
 
 interface PaymentsFiltersProps {
   filter: PaymentFilter;
   setFilter: Dispatch<SetStateAction<PaymentFilter>>;
   providers: Provider[] | undefined;
+  collapse: boolean;
+  setCollapse: (collapse: boolean) => void;
 }
 
 type TypeOption = 'all' | NonNullable<PaymentFilter['type']>;
 
-/** Header "Filter" button: provider, payment type and a custom date range, in a popover. */
-export function PaymentsFilters({ filter, setFilter, providers }: PaymentsFiltersProps) {
+/**
+ * Header "Filter" button: provider, payment type, a custom date range and the daily-charge folding
+ * (a view preference, so it is not counted as an active filter and survives "reset view").
+ */
+export function PaymentsFilters({
+  filter,
+  setFilter,
+  providers,
+  collapse,
+  setCollapse,
+}: PaymentsFiltersProps) {
   const { t } = useTranslation();
   const activeCount = [filter.providerUuid, filter.type, filter.from, filter.to].filter(
     Boolean,
@@ -78,6 +90,18 @@ export function PaymentsFilters({ filter, setFilter, providers }: PaymentsFilter
               value={filter.to?.slice(0, 10) ?? ''}
               onChange={(v) => setFilter((f) => ({ ...f, to: v ? toIso(v) : undefined }))}
             />
+          </div>
+        </div>
+        <div className="flex items-start gap-3 pt-1">
+          <Switch
+            id="payments-collapse"
+            checked={collapse}
+            onCheckedChange={setCollapse}
+            className="mt-0.5"
+          />
+          <div className="space-y-1">
+            <Label htmlFor="payments-collapse">{t('payments.collapseCharges')}</Label>
+            <p className="text-[13px] text-ink-2">{t('payments.collapseChargesHint')}</p>
           </div>
         </div>
       </PopoverContent>
