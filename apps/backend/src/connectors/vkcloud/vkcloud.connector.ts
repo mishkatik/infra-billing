@@ -97,6 +97,10 @@ const floatingIpsSchema = z.object({
   ),
 });
 
+const portsSchema = z.object({
+  ports: z.array(z.object({ id: z.string(), device_id: z.string().nullish() }).loose()),
+});
+
 type Server = z.infer<typeof serverSchema>;
 type Session = {
   headers: { 'X-Auth-Token': string };
@@ -193,8 +197,10 @@ export class VkCloudConnector implements Connector {
       }
       for (const ip of floatingIps(server)) owner.set(ip, server.id);
     }
+    const serverIds = new Set(servers.map((s) => s.id));
     for (const url of session.network) {
-      const { data } = await this.http.get(`${url.replace(/\/v2\.0\/?$/, '')}/v2.0/floatingips`, {
+      const base = `${url.replace(/\/v2\.0\/?$/, '')}/v2.0`;
+      const { data } = await this.http.get(`${base}/floatingips`, {
         headers: session.headers,
         signal,
       });
@@ -203,6 +209,17 @@ export class VkCloudConnector implements Connector {
       for (const ip of parsed.data.floatingips) {
         const vm = ip.floating_ip_address && owner.get(ip.floating_ip_address);
         if (vm) owner.set(ip.id, vm);
+      }
+      // A VM plugged straight into the external network is billed per port ("Public IP",
+      // external_port), not per floating IP.
+      const { data: portData } = await this.http.get(`${base}/ports`, {
+        headers: session.headers,
+        signal,
+      });
+      const ports = portsSchema.safeParse(portData);
+      if (!ports.success) throw new Error('VK Cloud: invalid port list');
+      for (const port of ports.data.ports) {
+        if (port.device_id && serverIds.has(port.device_id)) owner.set(port.id, port.device_id);
       }
     }
 
