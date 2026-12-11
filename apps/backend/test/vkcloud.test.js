@@ -20,7 +20,7 @@ const catalog = [
   },
 ];
 
-function stub(connector, { report = [], servers = [], floatingips = [] } = {}) {
+function stub(connector, { report = [], servers = [], floatingips = [], ports = [] } = {}) {
   const calls = { auth: 0, report: 0, urls: [] };
   connector.http.post = async (url, body) => {
     calls.auth++;
@@ -47,6 +47,7 @@ function stub(connector, { report = [], servers = [], floatingips = [] } = {}) {
     }
     if (url === 'https://infra.mail.ru:8774/v2.1/servers/detail') return { data: { servers } };
     if (url === 'https://infra.mail.ru:9696/v2.0/floatingips') return { data: { floatingips } };
+    if (url === 'https://infra.mail.ru:9696/v2.0/ports') return { data: { ports } };
     throw new Error(`unexpected ${url}`);
   };
   return calls;
@@ -97,11 +98,16 @@ test('VMs carry attached disk and IP cost, other live resources become services'
       },
     ],
     floatingips: [{ id: 'fip1', floating_ip_address: '203.0.113.5' }],
+    ports: [
+      { id: 'port1', device_id: 'vm1' },
+      { id: 'orphan', device_id: null },
+    ],
     report: [
       row('vm1', '10', 2),
       row('vm1', '10', 3),
       row('disk1', '2', 2, { resource_type: 'volume' }),
       row('fip1', '1', 2, { resource_type: 'ip_external' }),
+      row('port1', '1', 2, { resource_type: 'external_port' }),
       // Paid from the bonus account: priced, but no money charge.
       row('bucket1', '0', 1, {
         bonus: '0.5',
@@ -118,8 +124,8 @@ test('VMs carry attached disk and IP cost, other live resources become services'
   assert.ok(calls.urls.some((u) => u.includes('/projects/mcs7/')));
 
   const vm = services.find((s) => s.externalId === 'vm1');
-  // 10 a day + 2 disk + 1 IP, averaged per billed day; daily = metered from the balance.
-  assert.equal(vm.cost.toString(), '13');
+  // 10 a day + 2 disk + 1 IP + 1 external port, averaged per billed day; daily = metered.
+  assert.equal(vm.cost.toString(), '14');
   assert.equal(vm.period, 'daily');
   assert.equal(vm.name, 'web');
   assert.equal(vm.type, 'vps');
@@ -129,7 +135,7 @@ test('VMs carry attached disk and IP cost, other live resources become services'
   assert.equal(bucket.type, 'storage');
   assert.equal(bucket.cost.toString(), '0.5');
   assert.ok(!(await connector.fetchPayments(signal)).some((p) => p.description === 'S3'));
-  assert.ok(!services.some((s) => ['disk1', 'fip1', 'gone-disk'].includes(s.externalId)));
+  assert.ok(!services.some((s) => ['disk1', 'fip1', 'port1', 'gone-disk'].includes(s.externalId)));
 
   // The report is shared with fetchPayments within one sync.
   const payments = await connector.fetchPayments(signal);
@@ -137,7 +143,7 @@ test('VMs carry attached disk and IP cost, other live resources become services'
   const ias = payments.find(
     (p) => p.date.toISOString().startsWith(day(2)) && p.description === 'IaaS',
   );
-  assert.equal(ias.amount.toString(), '13');
+  assert.equal(ias.amount.toString(), '14');
   assert.equal(ias.type, 'charge');
   assert.ok(ias.externalId.startsWith('vkcloud:charge:'));
 });
