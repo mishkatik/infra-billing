@@ -43,6 +43,13 @@ export const MCP_OPERATIONS: McpOperationSpec[] = [
     notes: 'Monthly spend: monthsBack of actuals plus months of forecast.',
   },
   { name: 'providers.list', method: 'GET', path: API_PATH.PROVIDERS.ROOT, access: 'read' },
+  {
+    name: 'providers.connectors',
+    method: 'GET',
+    path: API_PATH.PROVIDERS.CONNECTORS,
+    access: 'read',
+    notes: 'Returns every supported provider kind with its accepted credential field schema.',
+  },
   { name: 'providers.get', method: 'GET', path: API_PATH.PROVIDERS.BY_ID(ID), access: 'read' },
   {
     name: 'accounts.syncRuns',
@@ -122,7 +129,18 @@ export const MCP_OPERATIONS: McpOperationSpec[] = [
     method: 'PATCH',
     path: API_PATH.PROVIDER_ACCOUNTS.BY_ID(ID),
     access: 'write',
-    notes: 'Omitted credential fields keep their stored values.',
+    notes:
+      'Omitted credential fields keep their stored values. Pass validateBeforeSave: true to ' +
+      'verify new credentials against the provider API before persisting. vaultUrl stores an ' +
+      'optional deep-link to an external secret manager.',
+  },
+  {
+    name: 'accounts.testCredentials',
+    method: 'POST',
+    path: API_PATH.PROVIDER_ACCOUNTS.CREDENTIALS_TEST(ID),
+    access: 'write',
+    notes:
+      'Dry-run verify stored or candidate credentials against the provider API without saving.',
   },
   {
     name: 'accounts.sync',

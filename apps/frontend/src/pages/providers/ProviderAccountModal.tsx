@@ -1,11 +1,16 @@
 import type { Provider, ProviderAccount } from '@infra/shared';
-import { IconLoader2 } from '@tabler/icons-react';
+import { IconLoader2, IconPlugConnected } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api/client';
-import { useCreateProviderAccount, useUpdateProviderAccount } from '@/api/providers';
+import {
+  useCreateProviderAccount,
+  useTestProviderCredentials,
+  useUpdateProviderAccount,
+} from '@/api/providers';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { formatMoney } from '@/utils/format';
 import { notifyError, notifySuccess } from '@/utils/notify';
 import { ProviderAccountFields } from './ProviderAccountFields';
 import {
@@ -73,6 +78,7 @@ function AccountForm({
   const { t } = useTranslation();
   const create = useCreateProviderAccount();
   const update = useUpdateProviderAccount();
+  const testCreds = useTestProviderCredentials();
   const form = useForm<AccountFormValues>({
     defaultValues: account ? accountFormFrom(account) : newAccountForm(provider),
   });
@@ -88,20 +94,21 @@ function AccountForm({
     }
     const creds = buildCredentials(provider.kind, v);
     const label = v.label.trim();
-    // Sent even when blank: an empty string clears the proxy.
+    // Sent even when blank: an empty string clears the field.
     const proxyUrl = v.proxyUrl.trim();
+    const vaultUrl = v.vaultUrl.trim();
     try {
       let saved: ProviderAccount;
       if (account) {
         saved = await update.mutateAsync({
           uuid: account.uuid,
-          dto: { label: label || null, isPostpaid: v.isPostpaid, proxyUrl, ...creds },
+          dto: { label: label || null, isPostpaid: v.isPostpaid, proxyUrl, vaultUrl, ...creds },
         });
         notifySuccess(t('providers.account.updated'));
       } else {
         saved = await create.mutateAsync({
           providerUuid: provider.uuid,
-          dto: { label, isPostpaid: v.isPostpaid, proxyUrl, ...creds },
+          dto: { label, isPostpaid: v.isPostpaid, proxyUrl, vaultUrl, ...creds },
         });
         notifySuccess(t('providers.account.created'));
       }
@@ -114,7 +121,34 @@ function AccountForm({
     }
   });
 
+  const handleTest = async () => {
+    if (!account) return;
+    if (!(await form.trigger('proxyUrl'))) return;
+    const v = form.getValues();
+    const creds = buildCredentials(provider.kind, v);
+    try {
+      const res = await testCreds.mutateAsync({
+        uuid: account.uuid,
+        dto: { proxyUrl: v.proxyUrl.trim(), ...creds },
+      });
+      if (res.ok) {
+        notifySuccess(
+          res.balance != null && res.currency
+            ? t('providers.account.testOkWithBalance', {
+                balance: formatMoney(res.balance, res.currency),
+              })
+            : t('providers.account.testOk'),
+        );
+      } else {
+        notifyError(res.error ?? t('providers.account.testFailed'));
+      }
+    } catch (e) {
+      notifyError(apiErrorMessage(e));
+    }
+  };
+
   const pending = create.isPending || update.isPending;
+  const canTest = Boolean(account && provider.kind !== 'manual');
   return (
     <form onSubmit={submit} className="space-y-4">
       <ProviderAccountFields
@@ -125,10 +159,27 @@ function AccountForm({
         accountUuid={account?.uuid}
         storedSecrets={account ?? undefined}
       />
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending && <IconLoader2 className="size-4 animate-spin" />}
-        {t('common.save')}
-      </Button>
+      <div className="flex gap-2">
+        {canTest && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending || testCreds.isPending}
+            onClick={handleTest}
+          >
+            {testCreds.isPending ? (
+              <IconLoader2 className="size-4 animate-spin" />
+            ) : (
+              <IconPlugConnected className="size-4" stroke={1.5} />
+            )}
+            {t('providers.account.test')}
+          </Button>
+        )}
+        <Button type="submit" className="flex-1" disabled={pending || testCreds.isPending}>
+          {pending && <IconLoader2 className="size-4 animate-spin" />}
+          {t('common.save')}
+        </Button>
+      </div>
     </form>
   );
 }

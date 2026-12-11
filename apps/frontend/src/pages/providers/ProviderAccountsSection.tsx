@@ -6,6 +6,7 @@ import {
 import {
   IconBan,
   IconCopy,
+  IconKey,
   IconLoader2,
   IconPencil,
   IconPlayerPlay,
@@ -35,6 +36,7 @@ import { syncLogLines } from '@/utils/syncLog';
 import { AccountSpend } from './AccountSpend';
 import { BalanceHistoryChart } from './BalanceHistoryChart';
 import { DuplicatePaymentsDialog } from './DuplicatePaymentsDialog';
+import { safeVaultHttpUrl } from './providerForm';
 
 const LOG_RUNS = 8;
 
@@ -104,6 +106,7 @@ function AccountCard({ provider, account: a, focused, onSync, onEdit }: AccountC
   const name = accountDisplayName(provider, a, mainLabel);
   // Manual payments can double imported ones once a connector imports what was typed in by hand.
   const canHaveDuplicates = providerKindSupportsPaymentImport(provider.kind) && a.paymentsCount > 0;
+  const vaultHref = safeVaultHttpUrl(a.vaultUrl);
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
 
   useEffect(() => {
@@ -210,6 +213,14 @@ function AccountCard({ provider, account: a, focused, onSync, onEdit }: AccountC
           <Button type="button" variant="ghost" size="sm" onClick={() => setDuplicatesOpen(true)}>
             <IconCopy className="size-3.5" stroke={1.5} />
             {t('providers.duplicates.action')}
+          </Button>
+        )}
+        {vaultHref && (
+          <Button variant="ghost" size="sm" asChild>
+            <a href={vaultHref} target="_blank" rel="noopener noreferrer">
+              <IconKey className="size-3.5" stroke={1.5} />
+              {t('providers.detail.openVault')}
+            </a>
           </Button>
         )}
         <div className="ml-auto flex items-center gap-1">

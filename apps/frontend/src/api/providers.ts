@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  ConnectorMetadata,
   CreateProvider,
   CreateProviderAccount,
   DuplicatePayments,
@@ -16,6 +17,8 @@ import type {
   ProviderCredentialsReveal,
   RemoveDuplicatePaymentsResult,
   SyncRun,
+  TestProviderCredentials,
+  TestProviderCredentialsResult,
   UpdateProvider,
   UpdateProviderAccount,
   YandexDiscover,
@@ -51,6 +54,26 @@ export function useProviders() {
   return useQuery({
     queryKey: KEY,
     queryFn: async () => (await api.get<Provider[]>(API_PATH.PROVIDERS.ROOT)).data,
+  });
+}
+
+export function useConnectors() {
+  return useQuery({
+    queryKey: ['providers', 'connectors'],
+    queryFn: async () => (await api.get<ConnectorMetadata[]>(API_PATH.PROVIDERS.CONNECTORS)).data,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useTestProviderCredentials() {
+  return useMutation({
+    mutationFn: async ({ uuid, dto }: { uuid: string; dto: TestProviderCredentials }) =>
+      (
+        await api.post<TestProviderCredentialsResult>(
+          API_PATH.PROVIDER_ACCOUNTS.CREDENTIALS_TEST(uuid),
+          dto,
+        )
+      ).data,
   });
 }
 

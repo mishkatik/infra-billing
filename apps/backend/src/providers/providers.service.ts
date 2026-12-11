@@ -71,6 +71,7 @@ export class ProvidersService {
           label: account.label ?? null,
           isPostpaid: account.isPostpaid ?? false,
           proxyUrl: account.proxyUrl || null,
+          vaultUrl: account.vaultUrl || null,
           credentialsEnc: this.credentials.buildCredentials(dto.kind, account),
         },
       },
@@ -111,6 +112,7 @@ export class ProvidersService {
       label: dto.label,
       isPostpaid: dto.isPostpaid ?? false,
       proxyUrl: dto.proxyUrl || null,
+      vaultUrl: dto.vaultUrl || null,
       credentialsEnc: this.credentials.buildCredentials(p.kind, dto),
     });
     return mapProviderAccount(a, this.credentials.hints(p.kind, a.credentialsEnc));

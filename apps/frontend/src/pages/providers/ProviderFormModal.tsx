@@ -86,6 +86,7 @@ function CreateProviderForm({
         account: {
           isPostpaid: av.isPostpaid,
           proxyUrl: av.proxyUrl.trim(),
+          vaultUrl: av.vaultUrl.trim(),
           ...buildCredentials(iv.kind, av),
         },
       });

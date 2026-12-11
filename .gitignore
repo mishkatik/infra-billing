@@ -40,5 +40,6 @@ apps/backend/test/*
 !apps/backend/test/ruvds.test.js
 !apps/backend/test/cloudru.test.js
 !apps/backend/test/vkcloud.test.js
+!apps/backend/test/external-vault.test.js
 .claude/
 CLAUDE.md

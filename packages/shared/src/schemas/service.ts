@@ -6,6 +6,7 @@ import {
   isoDateSchema,
   moneySchema,
   uuidSchema,
+  vaultUrlSchema,
 } from './common';
 
 /** Client-writable display fields merged into service.meta (sync keys untouched). */
@@ -23,6 +24,7 @@ export const serviceSchema = z.object({
   projectUuid: uuidSchema.describe('Project UUID'),
   name: z.string().describe('Service name'),
   description: z.string().describe('Owner note about the service').nullable(),
+  vaultUrl: z.string().describe('External secret vault URL').nullable(),
   type: serviceTypeSchema.describe('Service type'),
   externalId: z.string().describe('ID in provider API').nullable(),
   countryCode: countryCodeSchema.describe('ISO country code').nullable(),
@@ -51,6 +53,7 @@ export const createServiceSchema = z
     projectUuid: uuidSchema.describe('Project UUID'),
     name: z.string().min(1).describe('Service name'),
     description: z.string().trim().max(500).describe('Owner note about the service').optional(),
+    vaultUrl: vaultUrlSchema.describe('External secret vault URL; empty string clears').optional(),
     type: serviceTypeSchema.describe('Service type'),
     cost: moneySchema.describe('Cost per period'),
     currency: currencySchema.describe('Cost currency'),
@@ -80,6 +83,7 @@ export const updateServiceSchema = z.object({
     .describe('Owner note about the service')
     .nullable()
     .optional(),
+  vaultUrl: vaultUrlSchema.describe('External secret vault URL; empty string clears').optional(),
   type: serviceTypeSchema.describe('Service type').optional(),
   cost: moneySchema.describe('Cost per period').optional(),
   currency: currencySchema.describe('Cost currency').optional(),

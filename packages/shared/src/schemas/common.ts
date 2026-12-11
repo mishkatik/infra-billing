@@ -75,3 +75,19 @@ export type MoneyAmount = z.infer<typeof moneyAmountSchema>;
 
 /** SOCKS proxy URL (socks/socks4/socks4a/socks5/socks5h); an empty string clears the field. */
 export const socksProxyUrlSchema = z.string().regex(/^$|^socks(4a?|5h?)?:\/\/\S+$/);
+
+/** External secret vault deep-link (http/https); an empty string clears the field. */
+export const vaultUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .regex(/^$|^https?:\/\/\S+$/i, 'HTTP(S) URL')
+  .refine((v) => {
+    if (!v) return true;
+    try {
+      const u = new URL(v);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'HTTP(S) URL');

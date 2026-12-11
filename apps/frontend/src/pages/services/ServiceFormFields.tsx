@@ -1,4 +1,4 @@
-import type { Provider, Service } from '@infra/shared';
+import { type Provider, type Service, vaultUrlSchema } from '@infra/shared';
 import { IconCalendarDollar, IconStack2 } from '@tabler/icons-react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -255,6 +255,21 @@ export function ServiceFormFields({
             placeholder={t('services.descriptionPlaceholder')}
             {...register('description')}
           />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="service-vault-url">{t('services.fieldVaultUrl')}</Label>
+          <Input
+            id="service-vault-url"
+            maxLength={500}
+            placeholder={t('services.vaultUrlPlaceholder')}
+            aria-invalid={!!errors.vaultUrl}
+            {...register('vaultUrl', {
+              validate: (v) =>
+                vaultUrlSchema.safeParse(v.trim()).success || t('services.vaultUrlInvalid'),
+            })}
+          />
+          {errors.vaultUrl && <p className="text-xs text-destructive">{errors.vaultUrl.message}</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-4">

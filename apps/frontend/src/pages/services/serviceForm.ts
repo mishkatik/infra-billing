@@ -8,6 +8,7 @@ export interface SForm {
   projectUuid: string;
   name: string;
   description: string;
+  vaultUrl: string;
   type: string;
   cost: string;
   currency: string;

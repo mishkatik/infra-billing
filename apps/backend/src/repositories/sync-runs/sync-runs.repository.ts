@@ -43,6 +43,7 @@ export class SyncRunsRepository {
         account: {
           select: {
             label: true,
+            vaultUrl: true,
             provider: {
               select: { name: true, loginUrl: true, _count: { select: { accounts: true } } },
             },

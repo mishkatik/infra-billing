@@ -106,12 +106,13 @@ export class NotificationsService {
     for (const run of errorRuns) {
       if (seenAccounts.has(run.accountUuid)) continue;
       seenAccounts.add(run.accountUuid);
-      const { provider, label } = run.account;
+      const { provider, label, vaultUrl } = run.account;
       const html = syncErrorMessage(
         provider.name,
         run.error ?? 'unknown error',
         provider.loginUrl,
         provider._count.accounts > 1 ? (label ?? '') : null,
+        vaultUrl,
       );
       if (await this.maybeSend(`sync-error:${run.accountUuid}`, html)) sent += 1;
     }

@@ -161,11 +161,17 @@ export function syncErrorMessage(
   error: string,
   loginUrl?: string | null,
   accountLabel?: string | null,
+  vaultUrl?: string | null,
 ): string {
+  const safeVault = safeHttpUrl(vaultUrl);
+  const vaultLine = safeVault
+    ? `\n${EMOJI.info} <a href="${esc(safeVault)}">Открыть доступы в хранилище</a>`
+    : '';
   return (
     `${EMOJI.syncError} <b>Ошибка синхронизации</b>\n\n` +
     `${EMOJI.provider} Провайдер: ${providerLink(accountDisplayName(providerName, accountLabel), loginUrl)}\n` +
-    `${EMOJI.info} <code>${esc(error)}</code>`
+    `${EMOJI.info} <code>${esc(error)}</code>` +
+    vaultLine
   );
 }
 

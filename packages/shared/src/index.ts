@@ -1,4 +1,5 @@
 export * from './enums';
+export * from './connectors';
 export * from './routes';
 export * from './controllers-info';
 export * from './schemas/common';
