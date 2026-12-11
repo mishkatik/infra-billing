@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  CollapsedPayments,
   CreatePayment,
   PaginatedPayments,
   Payment,
@@ -49,16 +50,41 @@ export function usePayments(filter: PaymentFilter = {}, opts: UsePaymentsOpts = 
     queryKey: ['payments', filter, page, pageSize],
     // Switching a filter or page keeps the current rows until the new ones arrive (no blank flash).
     placeholderData: keepPreviousData,
+    queryFn: async () =>
+      (
+        await api.get<PaginatedPayments>(API_PATH.PAYMENTS.ROOT, {
+          params: paymentParams(filter, page, pageSize),
+        })
+      ).data,
+  });
+}
+
+/** Payments page rows: with `collapse`, daily charges come folded into monthly groups. */
+export function usePaymentRows(
+  filter: PaymentFilter,
+  page: number,
+  pageSize: number,
+  collapse: boolean,
+) {
+  return useQuery({
+    queryKey: ['payments', filter, page, pageSize, collapse],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const params: Record<string, string> = { page: String(page), pageSize: String(pageSize) };
-      if (filter.providerUuid) params.providerUuid = filter.providerUuid;
-      if (filter.serviceUuid) params.serviceUuid = filter.serviceUuid;
-      if (filter.type) params.type = filter.type;
-      if (filter.from) params.from = filter.from;
-      if (filter.to) params.to = filter.to;
-      return (await api.get<PaginatedPayments>(API_PATH.PAYMENTS.ROOT, { params })).data;
+      const params = paymentParams(filter, page, pageSize);
+      if (collapse) params.collapseCharges = 'true';
+      return (await api.get<CollapsedPayments>(API_PATH.PAYMENTS.ROOT, { params })).data;
     },
   });
+}
+
+function paymentParams(filter: PaymentFilter, page: number, pageSize: number) {
+  const params: Record<string, string> = { page: String(page), pageSize: String(pageSize) };
+  if (filter.providerUuid) params.providerUuid = filter.providerUuid;
+  if (filter.serviceUuid) params.serviceUuid = filter.serviceUuid;
+  if (filter.type) params.type = filter.type;
+  if (filter.from) params.from = filter.from;
+  if (filter.to) params.to = filter.to;
+  return params;
 }
 
 export function useCreatePayment() {

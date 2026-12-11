@@ -36,7 +36,11 @@ export class PaymentsController {
 
   @Get()
   @ApiOperation({ summary: 'List payments' })
-  @ApiOkResponse({ type: PaginatedPaymentsDto })
+  @ApiOkResponse({
+    type: PaginatedPaymentsDto,
+    description:
+      'With collapseCharges=true, items also hold charge groups: { month, count, amount, items, … }',
+  })
   list(@Query() query: PaymentQueryDto) {
     return this.payments.list(query);
   }
@@ -50,7 +54,10 @@ export class PaymentsController {
   }
 
   @Patch(API_SUB.BY_ID)
-  @ApiOperation({ summary: 'Override the counted amount of a payment (kept across syncs)' })
+  @ApiOperation({
+    summary:
+      "Override the counted amount of a payment (kept across syncs) or edit a manual one's description",
+  })
   @ApiOkResponse({ type: PaymentDto })
   update(@Param(ID_PARAM, ParseUUIDPipe) uuid: string, @Body() dto: UpdatePaymentDto) {
     return this.payments.update(uuid, dto);

@@ -1,6 +1,6 @@
 {
   "name": "infra-billing",
-  "version": "0.65.0",
+  "version": "0.66.0",
   "private": true,
   "description": "Personal self-hosted infra billing panel (NestJS + React/TS + shadcn/ui, PostgreSQL via Prisma)",
   "workspaces": [
@@ -33,7 +33,7 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "playwright": "1.65.2",
     "sharp": "0.35.6"
   }

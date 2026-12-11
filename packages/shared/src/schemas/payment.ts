@@ -33,6 +33,31 @@ export const paginatedPaymentsSchema = z.object({
 });
 export type PaginatedPayments = z.infer<typeof paginatedPaymentsSchema>;
 
+/** Charges of one service (or account) in one UTC month and currency, folded into a single row. */
+export const paymentChargeGroupSchema = z.object({
+  month: z.string().describe('UTC month, YYYY-MM'),
+  providerUuid: uuidSchema.describe('Provider UUID'),
+  accountUuid: uuidSchema.describe('Provider account UUID'),
+  serviceUuid: uuidSchema.describe('Service UUID').nullable(),
+  currency: currencySchema.describe('Currency code'),
+  count: z.number().int().positive().describe('Charges in the group'),
+  amount: moneySchema.describe('Sum of the counted amounts (amountOverride when set)'),
+  items: z.array(paymentSchema).describe('The folded charges, newest first'),
+});
+export type PaymentChargeGroup = z.infer<typeof paymentChargeGroupSchema>;
+
+/** GET /api/payments?collapseCharges=true: groups count as one row for paging. */
+export const collapsedPaymentsSchema = z.object({
+  items: z
+    .array(z.union([paymentChargeGroupSchema, paymentSchema]))
+    .describe('Payments and charge groups on this page'),
+  total: z.number().int().nonnegative().describe('Total rows (a group counts once)'),
+});
+export type CollapsedPayments = z.infer<typeof collapsedPaymentsSchema>;
+
+// Fewer charges than this in a month are shown as they are (monthly renewals, one-off charges).
+export const CHARGE_GROUP_MIN = 3;
+
 export const createPaymentSchema = z
   .object({
     // The account the payment went to. A bare providerUuid is still accepted when that provider
@@ -54,7 +79,13 @@ export type CreatePayment = z.infer<typeof createPaymentSchema>;
 export const updatePaymentSchema = z.object({
   amountOverride: moneySchema
     .describe('Amount to count instead of the recorded one; null restores the recorded amount')
-    .nullable(),
+    .nullable()
+    .optional(),
+  description: z
+    .string()
+    .describe('Payment description; manual payments only (sync rewrites imported ones)')
+    .nullable()
+    .optional(),
 });
 export type UpdatePayment = z.infer<typeof updatePaymentSchema>;
 

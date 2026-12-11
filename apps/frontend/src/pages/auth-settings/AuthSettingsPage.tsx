@@ -135,7 +135,7 @@ export function AuthSettingsPage() {
     );
   }, [telegramResult, openTg, qc, setSearchParams, t]);
 
-  const useCurrentHost = () => {
+  const fillCurrentHost = () => {
     const v = methodsForm.getValues();
     methodsForm.setValue('rpId', window.location.hostname);
     methodsForm.setValue('rpName', v.rpName || 'Infra Billing');
@@ -143,7 +143,7 @@ export function AuthSettingsPage() {
   };
 
   // shouldDirty: the link button waits for a save, so the change must count as unsaved.
-  const useCurrentOrigin = () => {
+  const fillCurrentOrigin = () => {
     methodsForm.setValue('telegramOrigin', window.location.origin, { shouldDirty: true });
   };
 
@@ -279,8 +279,8 @@ export function AuthSettingsPage() {
           onTogglePk={pkDisc.toggle}
           tgOpen={tgOpen}
           onToggleTg={tgDisc.toggle}
-          onUseCurrentHost={useCurrentHost}
-          onUseCurrentOrigin={useCurrentOrigin}
+          onUseCurrentHost={fillCurrentHost}
+          onUseCurrentOrigin={fillCurrentOrigin}
           onSave={saveMethods}
           saving={updateConfig.isPending}
           onLink={linkTelegram}

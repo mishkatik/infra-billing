@@ -83,8 +83,8 @@ export function hostupVpsNextBilling(pp: HostupPaidPeriod | undefined): Date | u
   const paid = parseDate(pp.paidThroughDate);
   const entitled = parseDate(pp.entitledThroughDate);
   const through =
-    paid && entitled ? (entitled > paid ? entitled : paid) : (paid ?? entitled ?? undefined);
-  return through ? new Date(through.getTime() + MS_PER_DAY) : undefined;
+    paid && entitled ? Math.max(paid.getTime(), entitled.getTime()) : (paid ?? entitled)?.getTime();
+  return through !== undefined ? new Date(through + MS_PER_DAY) : undefined;
 }
 
 function currencyOf(b: HostupServiceBilling): string {
