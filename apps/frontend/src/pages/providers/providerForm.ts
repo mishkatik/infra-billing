@@ -79,6 +79,8 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   vkcloud: 'https://msk.cloud.vk.ru/app/',
   googlecloud: 'https://console.cloud.google.com/billing',
   aws: 'https://console.aws.amazon.com/costmanagement',
+  gigahost: 'https://flux.gigahost.no',
+  serverspace: 'https://my.serverspace.io',
 };
 
 export const EMPTY_IDENTITY: IdentityFormValues = {
@@ -245,6 +247,9 @@ export function validateAccountCredentials(
   if (requireCreds && kind === 'nodehost' && !v.token) return t('providers.err.nodehostToken');
   if (requireCreds && kind === 'ishosting' && !v.token) return t('providers.err.ishostingToken');
   if (requireCreds && kind === 'akenai' && !v.token) return t('providers.err.akenaiToken');
+  if (requireCreds && kind === 'gigahost' && !v.token) return t('providers.err.gigahostToken');
+  if (requireCreds && kind === 'serverspace' && !v.token)
+    return t('providers.err.serverspaceToken');
   return null;
 }
 

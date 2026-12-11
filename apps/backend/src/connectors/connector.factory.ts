@@ -18,6 +18,9 @@ import { DatapacketConnector } from './datapacket/datapacket.connector';
 import { DoubleServersConnector } from './doubleservers/doubleservers.connector';
 import type { DoubleServersCredentials } from './doubleservers/doubleservers.types';
 import { GcoreConnector } from './gcore/gcore.connector';
+import { GigahostConnector } from './gigahost/gigahost.connector';
+import { ServerspaceConnector } from './serverspace/serverspace.connector';
+import type { ServerspaceCredentials } from './serverspace/serverspace.types';
 import { HetznerConnector } from './hetzner/hetzner.connector';
 import { HostkeyConnector } from './hostkey/hostkey.connector';
 import { HostbillConnector } from './hostbill/hostbill.connector';
@@ -159,6 +162,12 @@ export class ConnectorFactory {
         return new GoogleCloudConnector(JSON.parse(token));
       case 'aws':
         return new AwsConnector(JSON.parse(token) as AwsCredentials);
+      case 'gigahost':
+        // Gigahost secret is the raw API key (flux_live_…, sent as the Authorization Bearer header).
+        return new GigahostConnector(token);
+      case 'serverspace':
+        // Serverspace secret is JSON: { token, baseUrl? } — baseUrl picks the regional site.
+        return new ServerspaceConnector(JSON.parse(token) as ServerspaceCredentials);
       default:
         throw new Error(`Connector for kind="${kind}" is not supported`);
     }

@@ -871,6 +871,57 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'gigahost') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescGigahost')}
+        link="https://flux.gigahost.no"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
+  if (kind === 'serverspace') {
+    return (
+      <>
+        <Field
+          id="cred-token"
+          label={t('providers.field.apiToken')}
+          description={t('providers.field.apiTokenDescServerspace')}
+          link="https://docs.serverspace.io"
+        >
+          <SecretFormField
+            form={form}
+            name="token"
+            id="cred-token"
+            hasStored={storedSecrets?.hasToken}
+            reveal={reveal}
+          />
+        </Field>
+        <Field
+          id="cred-base-url"
+          label={t('providers.field.apiBaseUrl')}
+          description={t('providers.field.apiBaseUrlDescServerspace')}
+        >
+          <Input
+            id="cred-base-url"
+            placeholder="https://api.serverspace.io"
+            {...form.register('baseUrl')}
+          />
+        </Field>
+      </>
+    );
+  }
+
   if (kind === 'vdsina') {
     return (
       <>

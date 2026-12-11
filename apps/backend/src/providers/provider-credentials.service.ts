@@ -15,6 +15,7 @@ import { googleCloudCredentialsSchema } from '@connectors/googlecloud/googleclou
 import { HOSTVDS_BRANDS } from '@connectors/hostvds/hostvds.types';
 import { vkCloudCredentialsSchema } from '@connectors/vkcloud/vkcloud.connector';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
+import { SERVERSPACE_BASE_URLS } from '@connectors/serverspace/serverspace.types';
 import type { YandexCredentials } from '../connectors/yandex/yandex.types';
 import { CryptoService } from '../crypto/crypto.service';
 
@@ -44,7 +45,7 @@ export class ProviderCredentialsService {
       const c = this.decodeCredentials(enc);
       return { panelId: c.panelId ?? null };
     }
-    if (kind === 'vdsina') {
+    if (kind === 'vdsina' || kind === 'serverspace') {
       const c = this.decodeCredentials(enc);
       return { baseUrl: c.baseUrl ?? null };
     }
@@ -117,7 +118,8 @@ export class ProviderCredentialsService {
       kind === 'gcore' ||
       kind === 'nodehost' ||
       kind === 'ishosting' ||
-      kind === 'akenai'
+      kind === 'akenai' ||
+      kind === 'gigahost'
     ) {
       return { hasToken: true };
     }
@@ -126,7 +128,9 @@ export class ProviderCredentialsService {
     }
     if (kind === 'aeza') return { hasToken: Boolean(this.decodeAezaCredentials(enc).token) };
     const c = this.decodeCredentials(enc);
-    if (kind === '4vps' || kind === 'vdsina') return { hasToken: Boolean(c.token) };
+    if (kind === '4vps' || kind === 'vdsina' || kind === 'serverspace') {
+      return { hasToken: Boolean(c.token) };
+    }
     if (kind === 'cloudflare') return { hasToken: Boolean(c.apiToken) };
     if (kind === 'cloudru')
       return { hasToken: Boolean(c.token), hasSecretKey: Boolean(c.secretKey) };
@@ -189,7 +193,8 @@ export class ProviderCredentialsService {
       kind === 'gcore' ||
       kind === 'nodehost' ||
       kind === 'ishosting' ||
-      kind === 'akenai'
+      kind === 'akenai' ||
+      kind === 'gigahost'
     ) {
       const token = this.decryptRaw(enc);
       return token ? { token } : {};
@@ -206,7 +211,7 @@ export class ProviderCredentialsService {
     }
 
     const c = this.decodeCredentials(enc);
-    if (kind === '4vps' || kind === 'vdsina') {
+    if (kind === '4vps' || kind === 'vdsina' || kind === 'serverspace') {
       return c.token ? { token: c.token } : {};
     }
     if (kind === 'cloudru') {
@@ -344,6 +349,23 @@ export class ProviderCredentialsService {
       if (baseUrl && !VDSINA_BASE_URLS[baseUrl]) {
         throw new BadRequestException(
           'VDSina base URL must be https://userapi.vdsina.ru or https://userapi.vdsina.com',
+        );
+      }
+      if (baseUrl) creds.baseUrl = baseUrl;
+      return this.crypto.encrypt(JSON.stringify(creds));
+    }
+    if (kind === 'serverspace') {
+      // JSON { token, baseUrl? }; merge so a base-url-only edit keeps the key. The base URL picks
+      // the regional site; anything else would leak the key to a foreign host.
+      if (!dto.token && !dto.baseUrl) return null;
+      const base = this.decodeCredentials(existingEnc);
+      const token = dto.token ?? base.token;
+      if (!token) throw new BadRequestException('Provide the Serverspace API key');
+      const creds: Record<string, string> = { token };
+      const baseUrl = (dto.baseUrl ?? base.baseUrl)?.replace(/\/+$/, '');
+      if (baseUrl && !SERVERSPACE_BASE_URLS.includes(baseUrl)) {
+        throw new BadRequestException(
+          `Serverspace base URL must be one of ${SERVERSPACE_BASE_URLS.join(', ')}`,
         );
       }
       if (baseUrl) creds.baseUrl = baseUrl;
