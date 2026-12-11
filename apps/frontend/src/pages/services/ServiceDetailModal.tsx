@@ -2,6 +2,7 @@ import type { Provider, Service } from '@infra/shared';
 import {
   IconBan,
   IconBraces,
+  IconKey,
   IconLoader2,
   IconPlayerPlay,
   IconReceipt2,
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatDate } from '@/utils/format';
+import { safeVaultHttpUrl } from '../providers/providerForm';
 import type { SForm } from './serviceForm';
 import { ServiceFormFields } from './ServiceFormFields';
 import { ServiceMetaModal } from './ServiceMetaModal';
@@ -104,6 +106,7 @@ export function ServiceDetailModal({
       : serviceTypeModel(shown.meta);
 
   const sourceBadge = <ServiceSourceBadge managed={shown.isManaged} />;
+  const vaultHref = safeVaultHttpUrl(shown.vaultUrl);
   const infoRows: { key: string; label: string; value: string }[] = [
     {
       key: 'payments',
@@ -181,6 +184,16 @@ export function ServiceDetailModal({
                     <span>{row.value}</span>
                   </div>
                 ))}
+                {vaultHref && (
+                  <div className="pt-1">
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <a href={vaultHref} target="_blank" rel="noopener noreferrer">
+                        <IconKey className="size-3.5" stroke={1.5} />
+                        {t('services.detail.openVault')}
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </section>
             </div>
           </div>

@@ -12,6 +12,8 @@ model ProviderAccount {
   isPostpaid      Boolean   @default(false) @map("is_postpaid")
   // SOCKS proxy for this account's sync (plaintext, like the Telegram proxy); null = direct.
   proxyUrl        String?   @map("proxy_url")
+  // Optional deep-link to this account's credentials in an external secret manager (e.g. Custodian).
+  vaultUrl        String?   @map("vault_url")
   balance         Decimal?  @map("balance") @db.Decimal(14, 2)
   balanceCurrency String?   @map("balance_currency")
   balanceSyncedAt DateTime? @map("balance_synced_at")

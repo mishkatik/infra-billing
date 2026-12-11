@@ -9,6 +9,7 @@ import {
   moneySchema,
   socksProxyUrlSchema,
   uuidSchema,
+  vaultUrlSchema,
 } from './common';
 
 /**
@@ -27,6 +28,8 @@ export const providerAccountSchema = z.object({
   isPostpaid: z.boolean().describe('Invoice-billed / postpaid'),
   // Sync of this account goes through this SOCKS proxy; null = direct.
   proxyUrl: z.string().describe('SOCKS proxy URL for sync').nullable(),
+  // Optional deep-link to this account's record in an external secret manager (e.g. Custodian).
+  vaultUrl: z.string().describe('External secret vault URL').nullable(),
   balance: moneySchema.describe('Account balance').nullable(),
   balanceCurrency: currencySchema.describe('Balance currency').nullable(),
   balanceSyncedAt: isoDateSchema.describe('Balance update time').nullable(),
@@ -133,6 +136,7 @@ const accountWritableFields = {
   proxyUrl: socksProxyUrlSchema
     .describe('SOCKS proxy URL for sync; empty string clears')
     .optional(),
+  vaultUrl: vaultUrlSchema.describe('External secret vault URL; empty string clears').optional(),
   ...credentialFields,
 };
 
@@ -178,9 +182,32 @@ export type CreateProviderAccount = z.infer<typeof createProviderAccountSchema>;
 export const updateProviderAccountSchema = z.object({
   label: accountLabelSchema.describe('Account label').nullable().optional(),
   isEnabled: z.boolean().describe('Sync enabled').optional(),
+  validateBeforeSave: z
+    .boolean()
+    .describe(
+      'Verify new credentials against the provider API before saving; rejects the update on failure',
+    )
+    .optional(),
   ...accountWritableFields,
 });
 export type UpdateProviderAccount = z.infer<typeof updateProviderAccountSchema>;
+
+/** Dry-run credential verification payload (merged onto stored credentials; nothing is persisted). */
+export const testProviderCredentialsSchema = z.object({
+  proxyUrl: socksProxyUrlSchema
+    .describe('SOCKS proxy URL override for the verification request')
+    .optional(),
+  ...credentialFields,
+});
+export type TestProviderCredentials = z.infer<typeof testProviderCredentialsSchema>;
+
+export const testProviderCredentialsResultSchema = z.object({
+  ok: z.boolean().describe('Whether the provider API accepted the credentials'),
+  balance: moneySchema.describe('Reported account balance, when supported').nullable(),
+  currency: currencySchema.describe('Reported balance currency, when supported').nullable(),
+  error: z.string().describe('Connector error message when ok is false').nullable(),
+});
+export type TestProviderCredentialsResult = z.infer<typeof testProviderCredentialsResultSchema>;
 
 /** Fold this provider into another one of the same kind; its accounts move over intact. */
 export const mergeProviderSchema = z.object({

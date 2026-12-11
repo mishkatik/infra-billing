@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import {
+  connectorMetadataSchema,
   createProviderSchema,
   mergeProviderSchema,
   netcupDevicePollResultSchema,
@@ -22,6 +23,7 @@ export class YandexDiscoverDto extends createZodDto(yandexDiscoverSchema) {}
 export class YandexDiscoverResultDto extends createZodDto(yandexDiscoverResultSchema) {}
 
 export class ProviderDto extends createZodDto(providerSchema) {}
+export class ConnectorMetadataDto extends createZodDto(connectorMetadataSchema) {}
 export class ProviderWithServicesDto extends createZodDto(
   providerSchema.extend({ services: z.array(serviceSchema) }),
 ) {}

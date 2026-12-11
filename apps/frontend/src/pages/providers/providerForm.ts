@@ -1,4 +1,9 @@
-import { type Provider, type ProviderAccount, socksProxyUrlSchema } from '@infra/shared';
+import {
+  type Provider,
+  type ProviderAccount,
+  socksProxyUrlSchema,
+  vaultUrlSchema,
+} from '@infra/shared';
 import type { TFunction } from 'i18next';
 
 /** The hoster identity: what the provider row itself stores. */
@@ -16,6 +21,7 @@ export interface AccountFormValues {
   label: string;
   isPostpaid: boolean;
   proxyUrl: string;
+  vaultUrl: string;
   useCatalogNames: boolean;
   token: string;
   baseUrl: string;
@@ -93,6 +99,7 @@ export const EMPTY_ACCOUNT: AccountFormValues = {
   label: '',
   isPostpaid: false,
   proxyUrl: '',
+  vaultUrl: '',
   useCatalogNames: true,
   token: '',
   baseUrl: '',
@@ -125,6 +132,7 @@ export function accountFormFrom(a: ProviderAccount): AccountFormValues {
     label: a.label ?? '',
     isPostpaid: a.isPostpaid,
     proxyUrl: a.proxyUrl ?? '',
+    vaultUrl: a.vaultUrl ?? '',
     useCatalogNames: a.useCatalogNames !== false,
     baseUrl: a.baseUrl ?? '',
     username: a.username ?? '',
@@ -282,6 +290,20 @@ export function buildCredentials(kind: string, v: AccountFormValues) {
  */
 export function validateProxyUrl(url: string, t: TFunction): string | true {
   return socksProxyUrlSchema.safeParse(url.trim()).success || t('providers.err.proxyUrlInvalid');
+}
+
+export function validateVaultUrl(url: string, t: TFunction): string | true {
+  return vaultUrlSchema.safeParse(url.trim()).success || t('providers.err.vaultUrlInvalid');
+}
+
+export function safeVaultHttpUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 export function validateAccountLabel(

@@ -11,6 +11,7 @@ import {
   type StoredSecretFlags,
   validateAccountLabel,
   validateProxyUrl,
+  validateVaultUrl,
 } from './providerForm';
 
 interface ProviderAccountFieldsProps {
@@ -36,6 +37,7 @@ export function ProviderAccountFields({
   const { t } = useTranslation();
   const labelError = form.formState.errors.label;
   const proxyError = form.formState.errors.proxyUrl;
+  const vaultError = form.formState.errors.vaultUrl;
   return (
     <>
       <FormSection icon={IconUserCircle} title={t('providers.account.section')}>
@@ -78,6 +80,17 @@ export function ProviderAccountFields({
             </div>
           )}
         />
+        <div className="space-y-2">
+          <Label htmlFor="account-vault-url">{t('providers.field.vaultUrl')}</Label>
+          <p className="text-xs text-muted-foreground">{t('providers.field.vaultUrlDesc')}</p>
+          <Input
+            id="account-vault-url"
+            placeholder={t('providers.field.vaultUrlPlaceholder')}
+            aria-invalid={vaultError ? true : undefined}
+            {...form.register('vaultUrl', { validate: (v) => validateVaultUrl(v, t) })}
+          />
+          {vaultError && <p className="text-xs text-destructive">{vaultError.message}</p>}
+        </div>
       </FormSection>
 
       {/* Manual providers have no credentials — skip the empty section shell. */}

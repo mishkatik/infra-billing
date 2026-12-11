@@ -12,12 +12,13 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
-import { API, API_SUB, CONTROLLERS_INFO, ID_PARAM } from '@infra/shared';
+import { API, API_SUB, CONNECTOR_METADATA, CONTROLLERS_INFO, ID_PARAM } from '@infra/shared';
 import { Response } from 'express';
 import { NetcupDeviceFlowService } from '../connectors/netcup/netcup.device-flow';
 import { FaviconsService } from '../favicons/favicons.service';
 import { ProvidersService } from './providers.service';
 import {
+  ConnectorMetadataDto,
   CreateProviderDto,
   MergeProviderDto,
   NetcupDevicePollDto,
@@ -58,6 +59,15 @@ export class ProvidersController {
   @ApiOkResponse({ type: [ProviderDto] })
   list() {
     return this.providers.list();
+  }
+
+  // Static path declared before `:uuid`. Exposes connector credential schemas so external tools
+  // (e.g. secret vaults) can discover accepted fields without hardcoding per-provider layouts.
+  @Get(API_SUB.PROVIDER_CONNECTORS)
+  @ApiOperation({ summary: 'List supported connectors and their credential schemas' })
+  @ApiOkResponse({ type: [ConnectorMetadataDto] })
+  connectors() {
+    return CONNECTOR_METADATA;
   }
 
   @Post()

@@ -53,6 +53,7 @@ export const API_SUB = {
   PROJECT_MOVE_ALL: `${ID}/move-all`,
   PROJECT_EMPTY: `${ID}/empty`,
   PROJECT_STATS: `${ID}/stats`,
+  PROVIDER_CONNECTORS: 'connectors',
   PROVIDER_SYNC_ALL: 'sync-all',
   // Syncs every enabled account of the provider.
   PROVIDER_SYNC: `${ID}/sync`,
@@ -64,6 +65,7 @@ export const API_SUB = {
   ACCOUNT_BALANCE_HISTORY: `${ID}/balance-history`,
   ACCOUNT_SPEND: `${ID}/spend`,
   ACCOUNT_CREDENTIALS_REVEAL: `${ID}/credentials/reveal`,
+  ACCOUNT_CREDENTIALS_TEST: `${ID}/credentials/test`,
   // Manual payments that an import has since brought in too: list, then remove the chosen ones.
   ACCOUNT_DUPLICATE_PAYMENTS: `${ID}/duplicate-payments`,
   ACCOUNT_DUPLICATE_PAYMENTS_REMOVE: `${ID}/duplicate-payments/remove`,
@@ -107,6 +109,7 @@ export const API_PATH = {
   },
   PROVIDERS: {
     ROOT: path(API.PROVIDERS),
+    CONNECTORS: path(API.PROVIDERS, API_SUB.PROVIDER_CONNECTORS),
     BY_ID: (uuid: string) => pathId(API.PROVIDERS, API_SUB.BY_ID, uuid),
     FAVICON: (uuid: string) => pathId(API.PROVIDERS, API_SUB.FAVICON, uuid),
     SYNC_ALL: path(API.PROVIDERS, API_SUB.PROVIDER_SYNC_ALL),
@@ -126,6 +129,8 @@ export const API_PATH = {
     SPEND: (uuid: string) => pathId(API.PROVIDER_ACCOUNTS, API_SUB.ACCOUNT_SPEND, uuid),
     CREDENTIALS_REVEAL: (uuid: string) =>
       pathId(API.PROVIDER_ACCOUNTS, API_SUB.ACCOUNT_CREDENTIALS_REVEAL, uuid),
+    CREDENTIALS_TEST: (uuid: string) =>
+      pathId(API.PROVIDER_ACCOUNTS, API_SUB.ACCOUNT_CREDENTIALS_TEST, uuid),
     DUPLICATE_PAYMENTS: (uuid: string) =>
       pathId(API.PROVIDER_ACCOUNTS, API_SUB.ACCOUNT_DUPLICATE_PAYMENTS, uuid),
     DUPLICATE_PAYMENTS_REMOVE: (uuid: string) =>

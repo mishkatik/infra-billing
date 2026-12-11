@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { API, API_SUB, CONTROLLERS_INFO, ID_PARAM } from '@infra/shared';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiNoContentResponse,
@@ -25,6 +26,8 @@ import {
   ProviderAccountDto,
   RemoveDuplicatePaymentsDto,
   RemoveDuplicatePaymentsResultDto,
+  TestProviderCredentialsDto,
+  TestProviderCredentialsResultDto,
   UpdateProviderAccountDto,
 } from './dto/provider-account.dto';
 import { ProviderCredentialsRevealDto } from './dto/provider.dto';
@@ -43,6 +46,21 @@ export class ProviderAccountsController {
   @ApiOkResponse({ type: ProviderCredentialsRevealDto })
   revealCredentials(@Param(ID_PARAM, ParseUUIDPipe) uuid: string) {
     return this.accounts.revealCredentials(uuid);
+  }
+
+  @Post(API_SUB.ACCOUNT_CREDENTIALS_TEST)
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Dry-run verify stored or candidate credentials against the provider API without saving',
+  })
+  @ApiOkResponse({ type: TestProviderCredentialsResultDto })
+  @ApiBadRequestResponse({ description: 'Manual provider or incomplete credentials' })
+  testCredentials(
+    @Param(ID_PARAM, ParseUUIDPipe) uuid: string,
+    @Body() dto: TestProviderCredentialsDto,
+  ) {
+    return this.accounts.testCredentials(uuid, dto);
   }
 
   @Patch(API_SUB.BY_ID)
