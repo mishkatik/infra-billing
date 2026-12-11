@@ -288,6 +288,8 @@ export class AnalyticsService {
     );
     const datedServiceUuids = new Set(datedServices.map((s) => s.uuid));
     const runwayWindowStart = now.subtract(30, 'day').toDate();
+    // Matches the 3-day critical horizon: recent spend predicts the next few days best.
+    const runwayRecentStart = now.subtract(3, 'day').toDate();
     const datedChargesByAccount = new Map<string, Date[]>();
     for (const p of payments) {
       if (
@@ -324,7 +326,14 @@ export class AnalyticsService {
           balance: new Decimal(snap.balance.toString()),
           capturedAt: snap.capturedAt,
         }));
-      let burn = burnFromSnapshots(points, { datedCharges: datedChargesByAccount.get(a.uuid) });
+      // Burn from the last few days first: a 30-day average keeps alerting for weeks after
+      // usage was cut down. The full window is only the fallback for sparse recent history.
+      const datedCharges = datedChargesByAccount.get(a.uuid);
+      let burn =
+        burnFromSnapshots(
+          points.filter((p) => p.capturedAt >= runwayRecentStart),
+          { datedCharges },
+        ) ?? burnFromSnapshots(points, { datedCharges });
       let basis: 'snapshots' | 'services' = 'snapshots';
       if (burn == null) {
         // On mixed accounts only the metered tariffs represent ongoing drain.
