@@ -129,7 +129,7 @@ test('reads the balance and lists VMs with attached disk and IP costs, detached 
         data: {
           consumptions: [
             row('a', 'vm1', 2, 2),
-            row('b', 'vm1', 1, 3), // vm1 averages 1.5/day → 45
+            row('b', 'vm1', 1, 3), // vm1's creation day is skipped: 2/day → 60
             row('c', 'disk1', 0.5, 2), // 15
             row('d', 'ip1', 0.1, 2), // 3
             row('e', 'disk2', 1, 2), // 30
@@ -156,7 +156,7 @@ test('reads the balance and lists VMs with attached disk and IP costs, detached 
   const services = await connector.fetchServices(signal);
   const byId = Object.fromEntries(services.map((s) => [s.externalId, s]));
   assert.deepEqual(Object.keys(byId).sort(), ['disk2', 'tenant.media', 'vm1']);
-  assert.equal(byId.vm1.cost.toString(), '63');
+  assert.equal(byId.vm1.cost.toString(), '78');
   assert.equal(byId.vm1.type, 'vps');
   assert.equal(byId.vm1.nextBilling, null);
   assert.deepEqual(byId.vm1.meta.ips, []);

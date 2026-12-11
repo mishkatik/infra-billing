@@ -181,3 +181,25 @@ test('credentials: required fields, merge on edit, form field mapping', () => {
   assert.deepEqual(service.reveal('vkcloud', edited), { password: credentials.password });
   assert.equal(service.buildCredentials('vkcloud', {}, edited), null);
 });
+
+test('daily cost skips the partial creation day', () => {
+  const { averageDailyCost } = require('../dist/connectors/common/usage');
+  const to = new Date('2026-12-11T00:00:00Z');
+  const cost = averageDailyCost(
+    [
+      // Created mid-day on the 9th: parts of the same day are summed, then the day is dropped.
+      { resourceId: 'vm', day: '2026-12-09', amount: '1.81' },
+      { resourceId: 'vm', day: '2026-12-09', amount: '9.47' },
+      { resourceId: 'vm', day: '2026-12-10', amount: '46.30' },
+      // Billed since the window start: the first day may be a full one, kept.
+      { resourceId: 's3', day: '2026-11-11', amount: '4' },
+      { resourceId: 's3', day: '2026-11-12', amount: '6' },
+      // A single day is all there is.
+      { resourceId: 'new', day: '2026-12-10', amount: '3' },
+    ],
+    to,
+  );
+  assert.equal(cost.get('vm').toString(), '46.3');
+  assert.equal(cost.get('s3').toString(), '5');
+  assert.equal(cost.get('new').toString(), '3');
+});
