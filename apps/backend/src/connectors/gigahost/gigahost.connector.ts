@@ -2,7 +2,7 @@ import axios, { type AxiosInstance } from 'axios';
 import type { z } from 'zod';
 import { createHttp, REQUEST_TIMEOUT_MS } from '../common/http';
 import { Account, Connector, PaymentData, ServiceData } from '../connector.interface';
-import { mapGigahostAccount, mapGigahostInvoice, mapGigahostServices } from './gigahost.mapper';
+import { mapGigahostAccount, mapGigahostPayments, mapGigahostServices } from './gigahost.mapper';
 import {
   GigahostBilling,
   GigahostServer,
@@ -84,7 +84,6 @@ export class GigahostConnector implements Connector {
   }
 
   async fetchPayments(signal: AbortSignal): Promise<PaymentData[]> {
-    const { invoices } = await this.billing(signal);
-    return invoices.map(mapGigahostInvoice).filter((p): p is PaymentData => p !== null);
+    return mapGigahostPayments(await this.billing(signal));
   }
 }

@@ -129,13 +129,17 @@ export function mapGigahostServices(
  * Prepaid account credit is the balance. An account that pays by card or bank transfer and holds
  * no credit has no balance at all.
  */
+function paysFromCredit(billing: GigahostBilling): boolean {
+  return (billing.credit ?? []).length > 0 || billing.billing?.payment_type === 'credit';
+}
+
 export function mapGigahostAccount(billing: GigahostBilling): Account {
   const credit = billing.credit ?? [];
   const currency =
     credit[0]?.credit_currency ||
     billing.orders.find((o) => o.order_currency)?.order_currency ||
     FALLBACK_CURRENCY;
-  if (credit.length === 0 && billing.billing?.payment_type !== 'credit') {
+  if (!paysFromCredit(billing)) {
     return { balance: null, currency };
   }
   const balance = credit
@@ -145,10 +149,18 @@ export function mapGigahostAccount(billing: GigahostBilling): Account {
 }
 
 /**
- * Paid invoices. A credit top-up is a `topup`; any other paid invoice is a `charge`, so that an
- * account paying from credit isn't counted twice.
+ * Paid invoices. On an account that pays from credit a credit top-up is a `topup` and any other
+ * paid invoice a `charge`, so the money isn't counted twice; on an account paying by card or bank
+ * transfer every paid invoice is money paid to the hoster, a `topup`.
  */
-export function mapGigahostInvoice(inv: GigahostInvoice): PaymentData | null {
+export function mapGigahostPayments(billing: GigahostBilling): PaymentData[] {
+  const fromCredit = paysFromCredit(billing);
+  return billing.invoices
+    .map((inv) => mapInvoice(inv, fromCredit))
+    .filter((p): p is PaymentData => p !== null);
+}
+
+function mapInvoice(inv: GigahostInvoice, fromCredit: boolean): PaymentData | null {
   if (Number(inv.inv_paid) !== 1 || Number(inv.inv_credit) === 1) return null;
   if (Number(inv.inv_credited) === 1) return null;
   const amount = decimal(inv.inv_total_vat);
@@ -157,7 +169,7 @@ export function mapGigahostInvoice(inv: GigahostInvoice): PaymentData | null {
   const servers = (inv.services ?? []).flatMap((s) => (s.srv_id ? [s.srv_id] : []));
   return {
     externalId: `invoice:${inv.inv_id}`,
-    type: Number(inv.inv_topup) === 1 ? 'topup' : 'charge',
+    type: fromCredit && Number(inv.inv_topup) !== 1 ? 'charge' : 'topup',
     amount,
     currency: inv.inv_currency || FALLBACK_CURRENCY,
     date,
