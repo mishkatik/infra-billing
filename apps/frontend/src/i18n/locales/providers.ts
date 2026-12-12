@@ -93,6 +93,12 @@ export const providers = {
       apiTokenDescHetzner:
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
       apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
+      apiTokenDescGigahost:
+        'Gigahost Flux panel → API keys: a key with read access to servers and billing. Syncs the prepaid account credit, servers and other subscriptions with their price (excl. VAT) and paid invoices.',
+      apiTokenDescServerspace:
+        'Serverspace control panel → Automation → API keys, one key per project. Syncs the project balance, servers and other charged resources and daily consumption. A service price is what it was charged for the last full day.',
+      apiBaseUrlDescServerspace:
+        'API host of your regional site: https://api.serverspace.io (default), .kz, .ru, .us, .by, .com.br or .com.tr',
       apiTokenDescVdsina:
         'VDSina control panel → user list → permanent API token, sent as the Authorization header',
       apiBaseUrlDescVdsina:
@@ -252,6 +258,8 @@ export const providers = {
       nodehostToken: 'Enter the NodeHost API key',
       ishostingToken: 'Enter the ishosting API token',
       akenaiToken: 'Enter the Akenai API token',
+      gigahostToken: 'Enter the Gigahost API key',
+      serverspaceToken: 'Enter the Serverspace API key',
       yandexKey: 'Paste the Yandex Cloud service account authorized key (JSON)',
     },
     netcup: {
@@ -427,6 +435,12 @@ export const providers = {
       apiTokenDescHetzner:
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
       apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
+      apiTokenDescGigahost:
+        'Панель Gigahost Flux → API-ключи (API-nøkler): ключ с правом чтения серверов и биллинга. Синхронизируются предоплаченный кредит аккаунта, серверы и прочие подписки с ценой (без НДС) и оплаченные счета.',
+      apiTokenDescServerspace:
+        'Панель Serverspace → «Автоматизация» → «API-ключи», свой ключ на каждый проект. Синхронизируются баланс проекта, серверы и прочие платные ресурсы и расход по дням. Цена услуги — сколько за неё списано за последний полный день.',
+      apiBaseUrlDescServerspace:
+        'Адрес API вашего регионального сайта: https://api.serverspace.io (по умолчанию), .kz, .ru, .us, .by, .com.br или .com.tr',
       apiTokenDescVdsina:
         'Личный кабинет VDSina → список пользователей → постоянный API-токен (заголовок Authorization)',
       apiBaseUrlDescVdsina:
@@ -590,6 +604,8 @@ export const providers = {
       nodehostToken: 'Укажите API-ключ NodeHost',
       ishostingToken: 'Укажите API-токен ishosting',
       akenaiToken: 'Укажите API-токен Akenai',
+      gigahostToken: 'Укажите API-ключ Gigahost',
+      serverspaceToken: 'Укажите API-ключ Serverspace',
       yandexKey: 'Вставьте авторизованный ключ сервисного аккаунта Yandex Cloud (JSON)',
     },
     netcup: {

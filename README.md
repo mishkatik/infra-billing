@@ -18,14 +18,15 @@
 - **Провайдеры с API:** Timeweb Cloud, Hetzner Cloud, Hostkey (InvAPI), netcup, HostBill,
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
-  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud.
+  HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud,
+  Gigahost, Serverspace.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
   Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel),
-  пополнения и счета (Linode), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp,
-  NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru, VK Cloud), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
+  пополнения и счета (Linode, Gigahost), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp,
+  NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru, VK Cloud, Serverspace), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
   по будущим списаниям, ближайшие списания с подсветкой критичности.
 - **Мультивалютность:** суммы в своей валюте, конвертация к базовой; курсы ЦБ РФ или ручные.
@@ -476,6 +477,18 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   услугам; оплаченное бонусами в списания не попадает. Биллинг почасовой с баланса, как у Selectel:
   цена услуги — средние сутки потребления (деньги и бонусы) с периодом «день», поэтому VK Cloud
   попадает в прогноз «баланс закончится». Учитывается только московский регион. Пополнения не импортируются.
+- **Gigahost** — API-ключ `flux_live_…` (панель Flux → Account → API keys) с правом чтения серверов
+  и биллинга. Баланс — предоплаченный кредит аккаунта (при оплате картой или по счёту без кредита
+  баланса нет), услуги — серверы с ценой из заказа (месяц/квартал/год; почасовые — полный месяц с
+  учётом потолка; общий заказ делится между его серверами) и прочие активные подписки одной услугой
+  на заказ, цены без НДС. Импортируются оплаченные счета: пополнения кредита — пополнениями,
+  остальные — списаниями, сумма с НДС.
+- **Serverspace** — API-ключ проекта (панель → Automation → API keys), заголовок `X-API-KEY`; в base
+  URL укажите адрес своего регионального сайта (`https://api.serverspace.io` по умолчанию, `.kz`,
+  `.ru`, `.us`, `.by`, `.com.br`, `.com.tr`). Тянет баланс и валюту проекта, серверы vStack и VMware
+  и прочие платные ресурсы (шлюзы, публичные сети, Kubernetes, объектное хранилище…). Прайса на
+  сервер в API нет: цена — списания за последний полный день (период — день), дат следующих
+  списаний нет. Импортируется расход по дням (одно списание в день за год).
 - **Manual** — без API, всё вводится руками.
 
 ## Telegram-уведомления

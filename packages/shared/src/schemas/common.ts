@@ -26,6 +26,7 @@ export const SUPPORTED_CURRENCIES = [
   'KZT',
   'UAH',
   'SEK',
+  'NOK',
   'USDT',
 ] as const;
 
