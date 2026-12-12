@@ -13,6 +13,16 @@ export class NotificationLogRepository {
     return recent !== null;
   }
 
+  /** Last send time of every dedup key starting with `prefix`, sent since `since`. */
+  async lastSentByPrefix(prefix: string, since: Date): Promise<Map<string, Date>> {
+    const rows = await this.prisma.notificationLog.groupBy({
+      by: ['dedupKey'],
+      where: { dedupKey: { startsWith: prefix }, sentAt: { gte: since } },
+      _max: { sentAt: true },
+    });
+    return new Map(rows.map((r) => [r.dedupKey, r._max.sentAt!]));
+  }
+
   async record(dedupKey: string): Promise<void> {
     await this.prisma.notificationLog.create({ data: { dedupKey } });
   }

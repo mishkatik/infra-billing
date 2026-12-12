@@ -10,6 +10,7 @@ export const EMOJI = {
   unknownCoverage: '<tg-emoji emoji-id="5258503720928288433">ℹ</tg-emoji>',
   upcoming: '<tg-emoji emoji-id="5258105663359294787">🗓</tg-emoji>',
   syncError: '<tg-emoji emoji-id="5260342697075416641">❌</tg-emoji>',
+  syncRecovered: '<tg-emoji emoji-id="5260726538302660868">✅</tg-emoji>',
   test: '<tg-emoji emoji-id="5260726538302660868">✅</tg-emoji>',
   samples: '<tg-emoji emoji-id="5260268501515377807">📣</tg-emoji>',
   provider: '<tg-emoji emoji-id="5258093637450866522">🤖</tg-emoji>',
@@ -169,6 +170,17 @@ export function syncErrorMessage(
   );
 }
 
+export function syncRecoveredMessage(
+  providerName: string,
+  loginUrl?: string | null,
+  accountLabel?: string | null,
+): string {
+  return (
+    `${EMOJI.syncRecovered} <b>Синхронизация восстановлена</b>\n\n` +
+    `${EMOJI.provider} Провайдер: ${providerLink(accountDisplayName(providerName, accountLabel), loginUrl)}`
+  );
+}
+
 /** Manual "test" send to verify the Telegram configuration. */
 export function testMessage(): string {
   return `${EMOJI.test} <b>Infra Billing</b> — тестовое уведомление`;
@@ -261,5 +273,6 @@ export function sampleMessages(): string[] {
     lowRunwayMessage(sampleRunway),
     upcomingBillingMessage(sample, inTwoDays),
     syncErrorMessage('Тестовый провайдер', 'HTTP 401: неверный API-токен', 'https://example.com'),
+    syncRecoveredMessage('Тестовый провайдер', 'https://example.com'),
   ];
 }

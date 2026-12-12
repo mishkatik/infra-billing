@@ -12,6 +12,7 @@ import {
   overdueBillingMessage,
   sampleMessages,
   syncErrorMessage,
+  syncRecoveredMessage,
   unknownCoverageMessage,
   upcomingBillingMessage,
 } from './messages';
@@ -20,6 +21,8 @@ import { TelegramService } from './telegram.service';
 
 const THROTTLE_HOURS = 24;
 const DEFAULT_UPCOMING_BILLING_DAYS = 3; // fallback only, until the Settings row exists
+// Longer than the worst quiet-hours hold, so a recovery is still announced after the night.
+const RECOVERY_LOOKBACK_DAYS = 7;
 const QUIET_HOURS_TIMEOUT_NAME = 'notifications-quiet-hours';
 
 @Injectable()
@@ -99,13 +102,19 @@ export class NotificationsService {
       if (await this.maybeSend(`upcoming:${ub.serviceUuid}:${day}`, html)) sent += 1;
     }
 
-    // 3) Sync errors in the last 24h (one per account).
+    // 3) Sync errors in the last 24h (one per account). An account whose newest run already
+    //    succeeded is skipped: a blip the next sync fixed isn't worth an alert plus a recovery.
     const since = dayjs().subtract(THROTTLE_HOURS, 'hour').toDate();
     const errorRuns = await this.syncRuns.listErrorsSince(since);
+    const errorAccounts = [...new Set(errorRuns.map((r) => r.accountUuid))];
+    const latestByAccount = new Map(
+      (await this.syncRuns.latestFinished(errorAccounts)).map((r) => [r.accountUuid, r]),
+    );
     const seenAccounts = new Set<string>();
     for (const run of errorRuns) {
       if (seenAccounts.has(run.accountUuid)) continue;
       seenAccounts.add(run.accountUuid);
+      if (latestByAccount.get(run.accountUuid)?.status === 'ok') continue;
       const { provider, label } = run.account;
       const html = syncErrorMessage(
         provider.name,
@@ -116,7 +125,37 @@ export class NotificationsService {
       if (await this.maybeSend(`sync-error:${run.accountUuid}`, html)) sent += 1;
     }
 
+    // 3b) Recovery: only for accounts we actually alerted about, once per alert, after a run
+    //     finished OK later than that alert. Not throttled by maybeSend — a second failure a few
+    //     hours later deserves its own "back to normal".
+    sent += await this.notifyRecoveredSyncs();
+
     if (sent > 0) this.logger.log(`Notifications sent: ${sent}`);
+    return sent;
+  }
+
+  private async notifyRecoveredSyncs(): Promise<number> {
+    const since = dayjs().subtract(RECOVERY_LOOKBACK_DAYS, 'day').toDate();
+    const alerted = await this.notificationLog.lastSentByPrefix('sync-error:', since);
+    if (alerted.size === 0) return 0;
+    const accounts = [...alerted.keys()].map((k) => k.slice('sync-error:'.length));
+    let sent = 0;
+    for (const run of await this.syncRuns.latestFinished(accounts)) {
+      const alertedAt = alerted.get(`sync-error:${run.accountUuid}`)!;
+      if (run.status !== 'ok' || run.finishedAt! <= alertedAt) continue;
+      const key = `sync-recovered:${run.accountUuid}`;
+      if (await this.notificationLog.wasSentSince(key, alertedAt)) continue;
+      const { provider, label } = run.account;
+      const html = syncRecoveredMessage(
+        provider.name,
+        provider.loginUrl,
+        provider._count.accounts > 1 ? (label ?? '') : null,
+      );
+      if (await this.telegram.send(html)) {
+        await this.notificationLog.record(key);
+        sent += 1;
+      }
+    }
     return sent;
   }
 

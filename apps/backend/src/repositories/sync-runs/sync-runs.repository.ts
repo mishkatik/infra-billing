@@ -1,6 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
+const ACCOUNT_INCLUDE = {
+  account: {
+    select: {
+      label: true,
+      provider: {
+        select: { name: true, loginUrl: true, _count: { select: { accounts: true } } },
+      },
+    },
+  },
+} as const;
+
 @Injectable()
 export class SyncRunsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -39,16 +50,17 @@ export class SyncRunsRepository {
     return this.prisma.syncRun.findMany({
       where: { status: 'error', finishedAt: { gte: since } },
       orderBy: { finishedAt: 'desc' },
-      include: {
-        account: {
-          select: {
-            label: true,
-            provider: {
-              select: { name: true, loginUrl: true, _count: { select: { accounts: true } } },
-            },
-          },
-        },
-      },
+      include: ACCOUNT_INCLUDE,
+    });
+  }
+
+  /** The newest finished run of each given account (a run still in progress doesn't count). */
+  latestFinished(accountUuids: string[]) {
+    return this.prisma.syncRun.findMany({
+      where: { accountUuid: { in: accountUuids }, finishedAt: { not: null } },
+      distinct: ['accountUuid'],
+      orderBy: [{ accountUuid: 'asc' }, { finishedAt: 'desc' }],
+      include: ACCOUNT_INCLUDE,
     });
   }
 }
