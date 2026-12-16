@@ -13,6 +13,12 @@ import {
 import { cloudRuCredentialsSchema } from '@connectors/cloudru/cloudru.connector';
 import { googleCloudCredentialsSchema } from '@connectors/googlecloud/googlecloud.types';
 import { HOSTVDS_BRANDS } from '@connectors/hostvds/hostvds.types';
+import {
+  ISHOSTING_BASE_URLS,
+  IshostingCredentials,
+  normalizeIshostingBaseUrl,
+  parseIshostingCredentials,
+} from '@connectors/ishosting/ishosting.types';
 import { vkCloudCredentialsSchema } from '@connectors/vkcloud/vkcloud.connector';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
 import { SERVERSPACE_BASE_URLS } from '@connectors/serverspace/serverspace.types';
@@ -51,6 +57,9 @@ export class ProviderCredentialsService {
     }
     if (kind === 'aeza') {
       return { baseUrl: this.decodeAezaCredentials(enc).baseUrl ?? null };
+    }
+    if (kind === 'ishosting') {
+      return { baseUrl: this.decodeIshostingCredentials(enc).baseUrl ?? null };
     }
     if (kind === 'openrouter') {
       const c = this.decodeOpenRouterCredentials(enc);
@@ -117,7 +126,6 @@ export class ProviderCredentialsService {
       kind === 'datapacket' ||
       kind === 'gcore' ||
       kind === 'nodehost' ||
-      kind === 'ishosting' ||
       kind === 'akenai' ||
       kind === 'gigahost'
     ) {
@@ -127,6 +135,9 @@ export class ProviderCredentialsService {
       return { hasToken: Boolean(this.decodeOpenRouterCredentials(enc).token) };
     }
     if (kind === 'aeza') return { hasToken: Boolean(this.decodeAezaCredentials(enc).token) };
+    if (kind === 'ishosting') {
+      return { hasToken: Boolean(this.decodeIshostingCredentials(enc).token) };
+    }
     const c = this.decodeCredentials(enc);
     if (kind === '4vps' || kind === 'vdsina' || kind === 'serverspace') {
       return { hasToken: Boolean(c.token) };
@@ -192,7 +203,6 @@ export class ProviderCredentialsService {
       kind === 'datapacket' ||
       kind === 'gcore' ||
       kind === 'nodehost' ||
-      kind === 'ishosting' ||
       kind === 'akenai' ||
       kind === 'gigahost'
     ) {
@@ -207,6 +217,11 @@ export class ProviderCredentialsService {
 
     if (kind === 'aeza') {
       const token = this.decodeAezaCredentials(enc).token;
+      return token ? { token } : {};
+    }
+
+    if (kind === 'ishosting') {
+      const token = this.decodeIshostingCredentials(enc).token;
       return token ? { token } : {};
     }
 
@@ -385,6 +400,27 @@ export class ProviderCredentialsService {
         const baseUrl = normalizeAezaBaseUrl(supplied);
         if (!baseUrl) {
           throw new BadRequestException(`Aeza base URL must be ${AEZA_BASE_URLS.join(' or ')}`);
+        }
+        creds.baseUrl = baseUrl;
+      }
+      return this.crypto.encrypt(JSON.stringify(creds));
+    }
+    if (kind === 'ishosting') {
+      // JSON { token, baseUrl? }; merge so a base-url-only edit keeps the token. The .com and .io
+      // client areas are separate accounts on an identical API — the base URL picks one, and the
+      // allowlist keeps the token from reaching a foreign host.
+      if (!dto.token && !dto.baseUrl) return null;
+      const base = this.decodeIshostingCredentials(existingEnc);
+      const token = dto.token ?? base.token;
+      if (!token) throw new BadRequestException('Provide the ishosting API token');
+      const creds: IshostingCredentials = { token };
+      const supplied = dto.baseUrl ?? base.baseUrl;
+      if (supplied) {
+        const baseUrl = normalizeIshostingBaseUrl(supplied);
+        if (!baseUrl) {
+          throw new BadRequestException(
+            `ishosting base URL must be ${ISHOSTING_BASE_URLS.join(' or ')}`,
+          );
         }
         creds.baseUrl = baseUrl;
       }
@@ -673,6 +709,16 @@ export class ProviderCredentialsService {
     if (!enc) return {};
     const raw = this.decryptRaw(enc);
     return raw ? parseAezaCredentials(raw) : {};
+  }
+
+  /**
+   * ishosting credentials: JSON { token, baseUrl? }, or the bare API token for providers saved
+   * before the base URL field existed.
+   */
+  private decodeIshostingCredentials(enc?: Uint8Array | null): Partial<IshostingCredentials> {
+    if (!enc) return {};
+    const raw = this.decryptRaw(enc);
+    return raw ? parseIshostingCredentials(raw) : {};
   }
 
   private decodeOpenRouterCredentials(enc?: Uint8Array | null): Partial<OpenRouterCredentials> {

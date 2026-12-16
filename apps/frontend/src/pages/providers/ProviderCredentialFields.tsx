@@ -34,6 +34,8 @@ import {
   AEZA_DEFAULT_BASE_URL,
   type AccountFormValues,
   aezaBranchOrigin,
+  ISHOSTING_DEFAULT_BASE_URL,
+  ishostingClientArea,
   type StoredSecretFlags,
 } from './providerForm';
 
@@ -772,20 +774,34 @@ export function ProviderCredentialFields({
 
   if (kind === 'ishosting') {
     return (
-      <Field
-        id="cred-token"
-        label={t('providers.field.apiToken')}
-        description={t('providers.field.apiTokenDescIshosting')}
-        link="https://my.ishosting.com/openapi.yaml"
-      >
-        <SecretFormField
-          form={form}
-          name="token"
+      <>
+        <Field
           id="cred-token"
-          hasStored={storedSecrets?.hasToken}
-          reveal={reveal}
-        />
-      </Field>
+          label={t('providers.field.apiToken')}
+          description={t('providers.field.apiTokenDescIshosting')}
+          // Tokens are per client area — point at the spec of the one the base URL belongs to.
+          link={`${ishostingClientArea(baseUrl)}/openapi.yaml`}
+        >
+          <SecretFormField
+            form={form}
+            name="token"
+            id="cred-token"
+            hasStored={storedSecrets?.hasToken}
+            reveal={reveal}
+          />
+        </Field>
+        <Field
+          id="cred-base-url"
+          label={t('providers.field.apiBaseUrl')}
+          description={t('providers.field.apiBaseUrlDescIshosting')}
+        >
+          <Input
+            id="cred-base-url"
+            placeholder={ISHOSTING_DEFAULT_BASE_URL}
+            {...form.register('baseUrl')}
+          />
+        </Field>
+      </>
     );
   }
 

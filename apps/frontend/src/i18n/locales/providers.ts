@@ -127,7 +127,9 @@ export const providers = {
       apiTokenDescNodehost:
         'NodeHost developer cabinet → API keys: a read-only key (scopes account:read and servers:read) is enough. Syncs the balance (USD), servers with the monthly price and expiry date, and top-ups and charges. Only servers created through the API are visible: servers bought on the website are not.',
       apiTokenDescIshosting:
-        'API token from the ishosting client area (my.ishosting.com). Syncs the balance, servers and other services (the is*smart subscription, SSL, …) with the price (promo discount included), location and next charge date, paid invoices, balance top-ups and charges from the balance.',
+        'API token from the ishosting client area (my.ishosting.com or my.ishosting.io). Syncs the balance, servers and other services (the is*smart subscription, SSL, …) with the price (promo discount included), location and next charge date, paid invoices, balance top-ups and charges from the balance.',
+      apiBaseUrlDescIshosting:
+        'API host of your client area: https://api.ishosting.com (default, for my.ishosting.com) or https://api.ishosting.io (for my.ishosting.io). The client areas are separate — the token works only on its own host.',
       apiTokenDescAkenai:
         'Akenai control panel → Account → API tokens: a token with the services:read and billing:read actions, not limited to servers or locations. Syncs the balance (USD), servers with the renewal price, location and expiry date, top-ups and charges from the balance.',
       managementKey: 'Management API key',
@@ -470,7 +472,9 @@ export const providers = {
       apiTokenDescNodehost:
         'Кабинет разработчика NodeHost → API-ключи: достаточно ключа только на чтение (scopes account:read и servers:read). Синхронизируются баланс (USD), серверы с месячной ценой и датой окончания, пополнения и списания. Видны только серверы, созданные через API: купленные на сайте в нём не появляются.',
       apiTokenDescIshosting:
-        'API-токен из кабинета ishosting (my.ishosting.com). Синхронизируются баланс, серверы и прочие услуги (подписка is*smart, SSL и т.п.) с ценой (с учётом промо-скидки), локацией и датой следующего списания, оплаченные счета, пополнения баланса и списания с него.',
+        'API-токен из кабинета ishosting (my.ishosting.com или my.ishosting.io). Синхронизируются баланс, серверы и прочие услуги (подписка is*smart, SSL и т.п.) с ценой (с учётом промо-скидки), локацией и датой следующего списания, оплаченные счета, пополнения баланса и списания с него.',
+      apiBaseUrlDescIshosting:
+        'Адрес API вашего кабинета: https://api.ishosting.com (по умолчанию, для my.ishosting.com) или https://api.ishosting.io (для my.ishosting.io). Кабинеты раздельные — токен работает только на своём адресе.',
       apiTokenDescAkenai:
         'Панель Akenai → Account → API tokens: токен с действиями services:read и billing:read, без ограничения по серверам и локациям. Синхронизируются баланс (USD), серверы с ценой продления, локацией и датой окончания, пополнения и списания с баланса.',
       managementKey: 'Management API-ключ',

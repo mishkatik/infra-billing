@@ -26,6 +26,7 @@ import { HostkeyConnector } from './hostkey/hostkey.connector';
 import { HostbillConnector } from './hostbill/hostbill.connector';
 import type { HostbillCredentials } from './hostbill/hostbill.types';
 import { IshostingConnector } from './ishosting/ishosting.connector';
+import { parseIshostingCredentials } from './ishosting/ishosting.types';
 import { AkenaiConnector } from './akenai/akenai.connector';
 import { HostvdsConnector } from './hostvds/hostvds.connector';
 import type { HostvdsCredentials } from './hostvds/hostvds.types';
@@ -148,8 +149,9 @@ export class ConnectorFactory {
         // NodeHost secret is the raw API key (single string, sent as the Authorization Bearer header).
         return new NodehostConnector(token);
       case 'ishosting':
-        // ishosting secret is the raw API token (single string, sent as the X-Api-Token header).
-        return new IshostingConnector(token);
+        // ishosting secret is JSON: { token, baseUrl? } — baseUrl picks the .com/.io client area.
+        // Providers saved before the field hold the bare API token; the parser accepts both.
+        return new IshostingConnector(parseIshostingCredentials(token));
       case 'akenai':
         // Akenai secret is the raw API token (ak_…, sent as the Authorization Bearer header).
         return new AkenaiConnector(token);

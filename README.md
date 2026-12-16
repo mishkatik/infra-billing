@@ -428,10 +428,13 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   сопоставляется по типу, валюте, времени и сумме. Списание без `serverId` относится к аккаунту;
   если ID появится позже, синк привяжет тот же платёж к серверу. Неоднозначные совпадения
   останавливают импорт платежей этого синка с предупреждением в логе.
-- **ishosting** — API-токен из кабинета (my.ishosting.com), заголовок `X-Api-Token`. Перед API
-  стоит Cloudflare: User-Agent популярных HTTP-клиентов (curl, node, axios, python-requests, Go)
-  получает JS-челлендж, поэтому коннектор шлёт свой UA, а челлендж на первом запросе после паузы
-  повторяет. Баланс — из `/profile`. Услуги — из `/services/list`. VPS, dedicated, storage и VPN
+- **ishosting** — API-токен из кабинета, заголовок `X-Api-Token`. Кабинетов два, my.ishosting.com
+  и my.ishosting.io, API у них одинаковый, но учётки и токены раздельные: адрес API — по кабинету,
+  `https://api.ishosting.com` (по умолчанию) или `https://api.ishosting.io` (поле «API base URL»;
+  можно вставить и адрес кабинета). Другие адреса не принимаются, чтобы токен не ушёл на чужой
+  хост. Перед API на .com стоит Cloudflare: User-Agent популярных HTTP-клиентов (curl, node, axios,
+  python-requests, Go) получает JS-челлендж, поэтому коннектор шлёт свой UA, а челлендж на первом
+  запросе после паузы повторяет. Баланс — из `/profile`. Услуги — из `/services/list`. VPS, dedicated, storage и VPN
   дочитываются из `/{тип}/{id}`: цена — `plan.total` плюс промо-скидка `plan.discount` (то, что
   реально спишут при продлении), период — `plan.period`, дата списания — `plan.next_charge`,
   страна — `location.code`. Имя по умолчанию совпадает с тарифом, поэтому такие услуги называются

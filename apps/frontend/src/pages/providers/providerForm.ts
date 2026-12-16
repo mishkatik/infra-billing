@@ -162,6 +162,23 @@ export function aezaBranchOrigin(raw: string | undefined): string {
   return AEZA_BASE_URLS.includes(origin) ? origin : AEZA_DEFAULT_BASE_URL;
 }
 
+// ishosting has two client areas on an identical API — my.ishosting.com and my.ishosting.io, each
+// with its own API host. A token belongs to exactly one of them, so the host is part of the
+// credentials.
+export const ISHOSTING_BASE_URLS = ['https://api.ishosting.com', 'https://api.ishosting.io'];
+export const ISHOSTING_DEFAULT_BASE_URL = ISHOSTING_BASE_URLS[0];
+
+/** Client area the entered base URL belongs to (API or client area origin), .com while blank. */
+export function ishostingClientArea(raw: string | undefined): string {
+  const origin = (raw ?? '')
+    .trim()
+    .replace(/\/+$/, '')
+    .toLowerCase()
+    .replace(/^https:\/\/my\.ishosting\./, 'https://api.ishosting.');
+  const api = ISHOSTING_BASE_URLS.includes(origin) ? origin : ISHOSTING_DEFAULT_BASE_URL;
+  return api.replace('https://api.', 'https://my.');
+}
+
 const HOSTKEY_API_KEY_RE = /^[a-f0-9]{16}-[a-f0-9]{16}$/i;
 
 function normalizeHostkeyToken(raw: string): string {

@@ -42,5 +42,6 @@ apps/backend/test/*
 !apps/backend/test/vkcloud.test.js
 !apps/backend/test/gigahost.test.js
 !apps/backend/test/serverspace.test.js
+!apps/backend/test/ishosting.test.js
 .claude/
 CLAUDE.md
