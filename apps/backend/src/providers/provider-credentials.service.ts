@@ -127,6 +127,7 @@ export class ProviderCredentialsService {
       kind === 'gcore' ||
       kind === 'nodehost' ||
       kind === 'akenai' ||
+      kind === 'ultahost' ||
       kind === 'gigahost'
     ) {
       return { hasToken: true };
@@ -204,6 +205,7 @@ export class ProviderCredentialsService {
       kind === 'gcore' ||
       kind === 'nodehost' ||
       kind === 'akenai' ||
+      kind === 'ultahost' ||
       kind === 'gigahost'
     ) {
       const token = this.decryptRaw(enc);

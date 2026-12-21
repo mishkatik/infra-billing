@@ -37,6 +37,7 @@ export const providerKindSchema = z.enum([
   'googlecloud',
   'cloudru',
   'vkcloud',
+  'ultahost',
   'gigahost',
   'serverspace',
   'manual',
@@ -74,6 +75,7 @@ export const PROVIDER_KINDS_WITH_PAYMENT_IMPORT = [
   'googlecloud',
   'cloudru',
   'vkcloud',
+  'ultahost',
   'gigahost',
   'serverspace',
 ] as const satisfies readonly ProviderKind[];

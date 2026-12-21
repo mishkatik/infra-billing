@@ -19,7 +19,7 @@
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
   HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud,
-  Gigahost, Serverspace.
+  Gigahost, Serverspace, UltaHost.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
@@ -480,6 +480,7 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   услугам; оплаченное бонусами в списания не попадает. Биллинг почасовой с баланса, как у Selectel:
   цена услуги — средние сутки потребления (деньги и бонусы) с периодом «день», поэтому VK Cloud
   попадает в прогноз «баланс закончится». Учитывается только московский регион. Пополнения не импортируются.
+- **UltaHost** — ключ с правом чтения из [Client API Manager](https://bill.ultahost.com/index.php?m=client_api_manager). Синхронизируются кредит аккаунта, активные услуги и домены. Положительные суммы оплаченных счетов импортируются как платежи по дате выставления счёта. [Документация API](https://api.ultahost.com/).
 - **Gigahost** — API-ключ `flux_live_…` (панель Flux → Account → API keys) с правом чтения серверов
   и биллинга. Баланс — предоплаченный кредит аккаунта (при оплате картой или по счёту без кредита
   баланса нет), услуги — серверы с ценой из заказа (месяц/квартал/год; почасовые — полный месяц с

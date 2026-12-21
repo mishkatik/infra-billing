@@ -906,6 +906,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'ultahost') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescUltahost')}
+        link="https://bill.ultahost.com/index.php?m=client_api_manager"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'serverspace') {
     return (
       <>

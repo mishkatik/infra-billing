@@ -46,6 +46,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'googlecloud',
   'cloudru',
   'vkcloud',
+  'ultahost',
   'gigahost',
   'serverspace',
   'manual',

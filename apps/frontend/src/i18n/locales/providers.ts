@@ -93,6 +93,7 @@ export const providers = {
       apiTokenDescHetzner:
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
       apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
+      apiTokenDescUltahost: 'Use a read-only UltaHost Client API key.',
       apiTokenDescGigahost:
         'Gigahost Flux panel → API keys: a key with read access to servers and billing. Syncs the prepaid account credit, servers and other subscriptions with their price (excl. VAT) and paid invoices.',
       apiTokenDescServerspace:
@@ -260,6 +261,7 @@ export const providers = {
       nodehostToken: 'Enter the NodeHost API key',
       ishostingToken: 'Enter the ishosting API token',
       akenaiToken: 'Enter the Akenai API token',
+      ultahostToken: 'Enter the UltaHost API key',
       gigahostToken: 'Enter the Gigahost API key',
       serverspaceToken: 'Enter the Serverspace API key',
       yandexKey: 'Paste the Yandex Cloud service account authorized key (JSON)',
@@ -437,6 +439,7 @@ export const providers = {
       apiTokenDescHetzner:
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
       apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
+      apiTokenDescUltahost: 'Ключ клиентского API UltaHost с правом чтения.',
       apiTokenDescGigahost:
         'Панель Gigahost Flux → API-ключи (API-nøkler): ключ с правом чтения серверов и биллинга. Синхронизируются предоплаченный кредит аккаунта, серверы и прочие подписки с ценой (без НДС) и оплаченные счета.',
       apiTokenDescServerspace:
@@ -608,6 +611,7 @@ export const providers = {
       nodehostToken: 'Укажите API-ключ NodeHost',
       ishostingToken: 'Укажите API-токен ishosting',
       akenaiToken: 'Укажите API-токен Akenai',
+      ultahostToken: 'Укажите API-ключ UltaHost',
       gigahostToken: 'Укажите API-ключ Gigahost',
       serverspaceToken: 'Укажите API-ключ Serverspace',
       yandexKey: 'Вставьте авторизованный ключ сервисного аккаунта Yandex Cloud (JSON)',
