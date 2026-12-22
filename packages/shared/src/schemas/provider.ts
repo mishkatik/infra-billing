@@ -34,8 +34,8 @@ export const providerAccountSchema = z.object({
   lastSyncError: z.string().describe('Last sync error').nullable(),
   servicesCount: z.number().int().nonnegative().describe('Number of services'),
   paymentsCount: z.number().int().nonnegative().describe('Number of payments'),
-  // Non-secret credential hints (hostbill/billmgr/selectel/4vps/vdsina/aeza/hostvds) so the edit
-  // form can prefill them.
+  // Non-secret credential hints (hostbill/billmgr/selectel/4vps/vdsina/aeza/hostvds/ishosting) so
+  // the edit form can prefill them.
   baseUrl: z.string().describe('API base URL').nullable().optional(),
   username: z.string().describe('Account username').nullable().optional(),
   accountId: z

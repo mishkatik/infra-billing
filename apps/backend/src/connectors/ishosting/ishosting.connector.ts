@@ -13,6 +13,9 @@ import {
   parseIshostingMoney,
 } from './ishosting.mapper';
 import {
+  ISHOSTING_BASE_URLS,
+  ISHOSTING_DEFAULT_BASE_URL,
+  IshostingCredentials,
   IshostingInvoice,
   IshostingInvoiceLine,
   IshostingService,
@@ -24,11 +27,12 @@ import {
   ishostingProfileSchema,
   ishostingServiceSchema,
   ishostingServicesListSchema,
+  normalizeIshostingBaseUrl,
 } from './ishosting.types';
 
-const BASE_URL = 'https://api.ishosting.com';
-// Cloudflare in front of the API blocks the User-Agents of common HTTP clients (curl, node,
-// axios, python-requests, Go, …) with a JS challenge; a product name passes.
+// Cloudflare in front of the .com API blocks the User-Agents of common HTTP clients (curl, node,
+// axios, python-requests, Go, …) with a JS challenge; a product name passes. The .io API has no
+// such challenge; the same User-Agent works there.
 const USER_AGENT = 'infra-billing';
 // Even then the first request after a pause is sometimes challenged; the next one passes.
 const CHALLENGE_ATTEMPTS = 3;
@@ -50,17 +54,26 @@ class IshostingApiError extends Error {
 // (type + id only), then GET /{type}/{id} for the price, period, next charge and location; kinds
 // without that endpoint (subscription, ssl, …) are priced by their newest paid invoice
 // (GET /billing/invoice/{id}). Payments: GET /billing/invoices and GET /billing/balance/invoices.
+// The .com and .io client areas run the same API on their own hosts; `baseUrl` picks the one the
+// token belongs to, defaulting to .com.
 export class IshostingConnector implements Connector {
   private readonly http: AxiosInstance;
   private readonly logger = new Logger(IshostingConnector.name);
 
-  constructor(token: string) {
+  constructor(creds: IshostingCredentials) {
+    const baseUrl = creds.baseUrl
+      ? normalizeIshostingBaseUrl(creds.baseUrl)
+      : ISHOSTING_DEFAULT_BASE_URL;
+    // Hard allowlist: anything else would send the API token to a foreign host.
+    if (!baseUrl) {
+      throw new Error(`ishosting: baseUrl must be ${ISHOSTING_BASE_URLS.join(' or ')}`);
+    }
     this.http = createHttp({
-      baseURL: BASE_URL,
+      baseURL: baseUrl,
       timeout: REQUEST_TIMEOUT_MS,
       maxRedirects: 0,
       headers: {
-        'X-Api-Token': token.trim(),
+        'X-Api-Token': creds.token.trim(),
         Accept: 'application/json',
         'User-Agent': USER_AGENT,
       },

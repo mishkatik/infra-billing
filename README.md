@@ -19,7 +19,7 @@
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
   HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud,
-  Gigahost, Serverspace.
+  Gigahost, Serverspace, UltaHost.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
@@ -428,10 +428,13 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   сопоставляется по типу, валюте, времени и сумме. Списание без `serverId` относится к аккаунту;
   если ID появится позже, синк привяжет тот же платёж к серверу. Неоднозначные совпадения
   останавливают импорт платежей этого синка с предупреждением в логе.
-- **ishosting** — API-токен из кабинета (my.ishosting.com), заголовок `X-Api-Token`. Перед API
-  стоит Cloudflare: User-Agent популярных HTTP-клиентов (curl, node, axios, python-requests, Go)
-  получает JS-челлендж, поэтому коннектор шлёт свой UA, а челлендж на первом запросе после паузы
-  повторяет. Баланс — из `/profile`. Услуги — из `/services/list`. VPS, dedicated, storage и VPN
+- **ishosting** — API-токен из кабинета, заголовок `X-Api-Token`. Кабинетов два, my.ishosting.com
+  и my.ishosting.io, API у них одинаковый, но учётки и токены раздельные: адрес API — по кабинету,
+  `https://api.ishosting.com` (по умолчанию) или `https://api.ishosting.io` (поле «API base URL»;
+  можно вставить и адрес кабинета). Другие адреса не принимаются, чтобы токен не ушёл на чужой
+  хост. Перед API на .com стоит Cloudflare: User-Agent популярных HTTP-клиентов (curl, node, axios,
+  python-requests, Go) получает JS-челлендж, поэтому коннектор шлёт свой UA, а челлендж на первом
+  запросе после паузы повторяет. Баланс — из `/profile`. Услуги — из `/services/list`. VPS, dedicated, storage и VPN
   дочитываются из `/{тип}/{id}`: цена — `plan.total` плюс промо-скидка `plan.discount` (то, что
   реально спишут при продлении), период — `plan.period`, дата списания — `plan.next_charge`,
   страна — `location.code`. Имя по умолчанию совпадает с тарифом, поэтому такие услуги называются
@@ -477,6 +480,7 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   услугам; оплаченное бонусами в списания не попадает. Биллинг почасовой с баланса, как у Selectel:
   цена услуги — средние сутки потребления (деньги и бонусы) с периодом «день», поэтому VK Cloud
   попадает в прогноз «баланс закончится». Учитывается только московский регион. Пополнения не импортируются.
+- **UltaHost** — ключ с правом чтения из [Client API Manager](https://bill.ultahost.com/index.php?m=client_api_manager). Синхронизируются кредит аккаунта, активные услуги и домены. Положительные суммы оплаченных счетов импортируются как платежи по дате выставления счёта. [Документация API](https://api.ultahost.com/).
 - **Gigahost** — API-ключ `flux_live_…` (панель Flux → Account → API keys) с правом чтения серверов
   и биллинга. Баланс — предоплаченный кредит аккаунта (при оплате картой или по счёту без кредита
   баланса нет), услуги — серверы с ценой из заказа (месяц/квартал/год; почасовые — полный месяц с
