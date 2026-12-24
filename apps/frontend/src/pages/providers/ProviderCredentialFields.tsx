@@ -925,6 +925,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'h2nexus') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescH2nexus')}
+        link="https://api.h2.nexus"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'serverspace') {
     return (
       <>

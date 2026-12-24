@@ -94,6 +94,8 @@ export const providers = {
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
       apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
       apiTokenDescUltahost: 'Use a read-only UltaHost Client API key.',
+      apiTokenDescH2nexus:
+        'H2NEXUS control panel → account security settings → API keys: a key with the read scope. It works only from the addresses listed in it, so add the IP of this server (or of the SOCKS proxy set below). A key lives for 365 days at most. Syncs the balance (USD), servers with the renewal price and expiry date, top-ups and charges.',
       apiTokenDescGigahost:
         'Gigahost Flux panel → API keys: a key with read access to servers and billing. Syncs the prepaid account credit, servers and other subscriptions with their price (excl. VAT) and paid invoices.',
       apiTokenDescServerspace:
@@ -262,6 +264,7 @@ export const providers = {
       ishostingToken: 'Enter the ishosting API token',
       akenaiToken: 'Enter the Akenai API token',
       ultahostToken: 'Enter the UltaHost API key',
+      h2nexusToken: 'Enter the H2NEXUS API key',
       gigahostToken: 'Enter the Gigahost API key',
       serverspaceToken: 'Enter the Serverspace API key',
       yandexKey: 'Paste the Yandex Cloud service account authorized key (JSON)',
@@ -440,6 +443,8 @@ export const providers = {
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
       apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
       apiTokenDescUltahost: 'Ключ клиентского API UltaHost с правом чтения.',
+      apiTokenDescH2nexus:
+        'Панель H2NEXUS → настройки безопасности аккаунта → API-ключи: ключ с доступом read. Он работает только с адресов, указанных в нём, поэтому добавьте IP этого сервера (или SOCKS-прокси, заданного ниже). Срок жизни ключа — до 365 дней. Синхронизируются баланс (USD), серверы с ценой продления и датой окончания, пополнения и списания.',
       apiTokenDescGigahost:
         'Панель Gigahost Flux → API-ключи (API-nøkler): ключ с правом чтения серверов и биллинга. Синхронизируются предоплаченный кредит аккаунта, серверы и прочие подписки с ценой (без НДС) и оплаченные счета.',
       apiTokenDescServerspace:
@@ -612,6 +617,7 @@ export const providers = {
       ishostingToken: 'Укажите API-токен ishosting',
       akenaiToken: 'Укажите API-токен Akenai',
       ultahostToken: 'Укажите API-ключ UltaHost',
+      h2nexusToken: 'Укажите API-ключ H2NEXUS',
       gigahostToken: 'Укажите API-ключ Gigahost',
       serverspaceToken: 'Укажите API-ключ Serverspace',
       yandexKey: 'Вставьте авторизованный ключ сервисного аккаунта Yandex Cloud (JSON)',
