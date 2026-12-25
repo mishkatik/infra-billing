@@ -19,12 +19,12 @@
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
   HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud,
-  Gigahost, Serverspace, UltaHost.
+  Gigahost, Serverspace, UltaHost, H2NEXUS.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
-  Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel),
+  Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel, H2NEXUS),
   пополнения и счета (Linode, Gigahost), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp,
   NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru, VK Cloud, Serverspace), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
@@ -481,6 +481,13 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   цена услуги — средние сутки потребления (деньги и бонусы) с периодом «день», поэтому VK Cloud
   попадает в прогноз «баланс закончится». Учитывается только московский регион. Пополнения не импортируются.
 - **UltaHost** — ключ с правом чтения из [Client API Manager](https://bill.ultahost.com/index.php?m=client_api_manager). Синхронизируются кредит аккаунта, активные услуги и домены. Положительные суммы оплаченных счетов импортируются как платежи по дате выставления счёта. [Документация API](https://api.ultahost.com/).
+- **H2NEXUS** — API-ключ `h2k_…` (панель → настройки безопасности аккаунта) с доступом `read`. Ключ
+  работает только с адресов, указанных в нём: добавьте IP сервера с панелью либо задайте аккаунту
+  SOCKS-прокси с разрешённым адресом. Срок жизни ключа — до 365 дней, потом нужен новый. Всё в USD.
+  Баланс — `/me`. Серверы — `/services` (удалённые и неоплаченные заказы пропускаются): цена —
+  `cost` за период, дата списания — `expires_at`, страна — по локации. Платежи: оплаченные счета из
+  `/billing/payments` полной суммой (комиссия H2NEXUS проводит отдельным списанием) и списания из
+  `/billing/charges`, привязанные к серверу; возвраты пропускаются. [Документация API](https://api.h2.nexus/).
 - **Gigahost** — API-ключ `flux_live_…` (панель Flux → Account → API keys) с правом чтения серверов
   и биллинга. Баланс — предоплаченный кредит аккаунта (при оплате картой или по счёту без кредита
   баланса нет), услуги — серверы с ценой из заказа (месяц/квартал/год; почасовые — полный месяц с

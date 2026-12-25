@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Connector kinds. API-backed: timeweb, hetzner, hostkey, netcup, hostbill, billmgr, selectel, 4vps, netlen, beget, porkbun, spaceship, vultr, linode, aeza, vdsina, cloudflare, stormwall, netangels, yandex, doubleservers, openrouter, hostup, hostvds, datapacket, tubehosting, gcore, nodehost, ishosting, akenai, aws, googlecloud, ruvds, cloudru, vkcloud, gigahost, serverspace. manual = no sync. */
+/** Connector kinds. API-backed: timeweb, hetzner, hostkey, netcup, hostbill, billmgr, selectel, 4vps, netlen, beget, porkbun, spaceship, vultr, linode, aeza, vdsina, cloudflare, stormwall, netangels, yandex, doubleservers, openrouter, hostup, hostvds, datapacket, tubehosting, gcore, nodehost, ishosting, akenai, aws, googlecloud, ruvds, cloudru, vkcloud, h2nexus, gigahost, serverspace. manual = no sync. */
 export const providerKindSchema = z.enum([
   'timeweb',
   'hetzner',
@@ -38,6 +38,7 @@ export const providerKindSchema = z.enum([
   'cloudru',
   'vkcloud',
   'ultahost',
+  'h2nexus',
   'gigahost',
   'serverspace',
   'manual',
@@ -76,6 +77,7 @@ export const PROVIDER_KINDS_WITH_PAYMENT_IMPORT = [
   'cloudru',
   'vkcloud',
   'ultahost',
+  'h2nexus',
   'gigahost',
   'serverspace',
 ] as const satisfies readonly ProviderKind[];
