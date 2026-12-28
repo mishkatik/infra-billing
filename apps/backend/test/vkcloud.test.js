@@ -88,7 +88,7 @@ test('balance is the personal account only, PID falls back to the Keystone proje
 });
 
 test('service users authenticate in the service-users domain', async () => {
-  const username = 'svc-0a96ff52199f405a876183cf2d5e68d8-Bill';
+  const username = 'svc-test';
   const connector = new VkCloudConnector({ ...credentials, username });
   const calls = stub(connector, { username, domain: 'service-users' });
   const account = await connector.fetchAccount(new AbortController().signal);
