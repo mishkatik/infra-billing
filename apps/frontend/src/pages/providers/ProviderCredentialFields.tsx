@@ -944,6 +944,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === 'senko') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDescSenko')}
+        link="https://beta.senko.digital/ru/docs/api"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'serverspace') {
     return (
       <>

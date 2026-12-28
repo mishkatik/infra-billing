@@ -81,6 +81,7 @@ export const DEFAULT_LOGIN_URLS: Record<string, string> = {
   aws: 'https://console.aws.amazon.com/costmanagement',
   ultahost: 'https://bill.ultahost.com',
   h2nexus: 'https://my.h2.nexus',
+  senko: 'https://my.senko.digital',
   gigahost: 'https://flux.gigahost.no',
   serverspace: 'https://my.serverspace.io',
 };
@@ -268,6 +269,7 @@ export function validateAccountCredentials(
   if (requireCreds && kind === 'akenai' && !v.token) return t('providers.err.akenaiToken');
   if (requireCreds && kind === 'ultahost' && !v.token) return t('providers.err.ultahostToken');
   if (requireCreds && kind === 'h2nexus' && !v.token) return t('providers.err.h2nexusToken');
+  if (requireCreds && kind === 'senko' && !v.token) return t('providers.err.senkoToken');
   if (requireCreds && kind === 'gigahost' && !v.token) return t('providers.err.gigahostToken');
   if (requireCreds && kind === 'serverspace' && !v.token)
     return t('providers.err.serverspaceToken');
