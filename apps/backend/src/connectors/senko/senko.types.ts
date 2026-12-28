@@ -51,6 +51,7 @@ export const senkoExpense = z.object({
   id,
   name: z.string(),
   service_id: id.nullable(),
+  type: z.string().nullable(), // virtual_server | domain | ip | …
   charged_on: z.string(),
   amount: money, // tax included
 });

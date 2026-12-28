@@ -108,7 +108,7 @@ test('imports received payments and charges linked to their service', async (t) 
   };
   const expense = {
     id: 1,
-    name: 'DE-1, July 2026',
+    name: 'DE-1 (192.0.2.1, host)\n, Month',
     service_id: 1,
     type: 'virtual_server',
     charged_on: '2026-07-05',
@@ -131,6 +131,8 @@ test('imports received payments and charges linked to their service', async (t) 
         expense,
         { ...expense, id: 2, service_id: null, type: null },
         { ...expense, id: 3, amount: eur('0.00') },
+        { ...expense, id: 4, service_id: 6, type: 'ip', name: 'Add-on IPv4  - 1 pcs. (DE-1 #1)' },
+        { ...expense, id: 5, service_id: 6, type: 'ip', name: 'Add-on IPv4' },
       ],
     },
   });
@@ -140,8 +142,10 @@ test('imports received payments and charges linked to their service', async (t) 
     [
       ['payment:1', 'topup', '212598: Bank transfer', undefined],
       ['payment:2', 'topup', '212598', undefined],
-      ['expense:1', 'charge', 'DE-1, July 2026', '1'],
-      ['expense:2', 'charge', 'DE-1, July 2026', undefined],
+      ['expense:1', 'charge', 'DE-1 (192.0.2.1, host), Month', '1'],
+      ['expense:2', 'charge', 'DE-1 (192.0.2.1, host), Month', undefined],
+      ['expense:4', 'charge', 'Add-on IPv4 - 1 pcs. (DE-1 #1)', '1'],
+      ['expense:5', 'charge', 'Add-on IPv4', '6'],
     ],
   );
   assert.equal(rows[2].amount.toFixed(2), '12.63');

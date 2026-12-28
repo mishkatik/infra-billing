@@ -53,6 +53,15 @@ export function mapSenkoPayment(p: SenkoPayment): PaymentData | null {
   };
 }
 
+/**
+ * An extra address is a service of its own that no list returns; its charge names the server it
+ * belongs to: "Add-on Public IPv4-address  - 1 pcs. (FI-1 #123)".
+ */
+function expenseServiceId(e: SenkoExpense): string | undefined {
+  const parent = e.type === 'ip' ? /#(\d+)\)\s*$/.exec(e.name)?.[1] : undefined;
+  return parent ?? (e.service_id == null ? undefined : String(e.service_id));
+}
+
 export function mapSenkoExpense(e: SenkoExpense): PaymentData | null {
   const date = parseDate(e.charged_on);
   if (!date || e.amount.amount.lte(0)) return null;
@@ -62,7 +71,8 @@ export function mapSenkoExpense(e: SenkoExpense): PaymentData | null {
     amount: e.amount.amount,
     currency: e.amount.currency,
     date,
-    description: e.name || undefined,
-    serviceExternalId: e.service_id == null ? undefined : String(e.service_id),
+    // Names come with line breaks inside: "… (192.0.2.1, host)\n, Month".
+    description: e.name.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim() || undefined,
+    serviceExternalId: expenseServiceId(e),
   };
 }
