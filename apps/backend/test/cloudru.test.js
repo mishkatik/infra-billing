@@ -119,7 +119,7 @@ test('reads the balance and lists VMs with attached disk and IP costs, detached 
   let s3Auth;
   connector.http.get = async (url, config) => {
     if (url.startsWith('https://billing.api.cloud.ru/v1/agreement/contract')) {
-      return { data: { active: true, balance: '38.59' } };
+      return { data: { active: true, balance: '25.5' } };
     }
     if (url === 'https://organization.api.cloud.ru/v3/projects') {
       return { data: { projects: [{ id: 'p1', name: 'Main' }], next_page_token: '' } };
@@ -152,7 +152,7 @@ test('reads the balance and lists VMs with attached disk and IP costs, detached 
   };
 
   const account = await connector.fetchAccount(signal);
-  assert.equal(account.balance.toString(), '38.59');
+  assert.equal(account.balance.toString(), '25.5');
   const services = await connector.fetchServices(signal);
   const byId = Object.fromEntries(services.map((s) => [s.externalId, s]));
   assert.deepEqual(Object.keys(byId).sort(), ['disk2', 'tenant.media', 'vm1']);

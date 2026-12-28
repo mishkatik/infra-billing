@@ -34,17 +34,5 @@ apps/backend/src/generated/
 # local database dumps
 backups/
 
-# tests
-apps/backend/test/*
-!apps/backend/test/googlecloud.test.js
-!apps/backend/test/ruvds.test.js
-!apps/backend/test/cloudru.test.js
-!apps/backend/test/vkcloud.test.js
-!apps/backend/test/ultahost.test.js
-!apps/backend/test/h2nexus.test.js
-!apps/backend/test/senko.test.js
-!apps/backend/test/gigahost.test.js
-!apps/backend/test/serverspace.test.js
-!apps/backend/test/ishosting.test.js
 .claude/
 CLAUDE.md
