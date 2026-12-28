@@ -1,7 +1,7 @@
 import { DEFAULT_PROJECT_UUID, type Period, type Service, type ServiceType } from '@infra/shared';
 import { IconPlus } from '@tabler/icons-react';
-import dayjs, { type ManipulateType } from 'dayjs';
-import { useEffect, useMemo, useState } from 'react';
+import dayjs from 'dayjs';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -35,31 +35,23 @@ import { buildRubMap } from '@/utils/money';
 import { notifyError, notifySuccess } from '@/utils/notify';
 import { accountDisplayName, buildAccountIndex } from '@/utils/providerState';
 import { accountsOf, impliedAccount } from './AccountSelect';
+import {
+  bumpedDate,
+  needingSwitch,
+  remainingSelection,
+  renewalKey,
+  renewService,
+  runForEach,
+} from './bulkActions';
 import { BumpNextBillingDialog } from './BumpNextBillingDialog';
 import { ServiceDetailModal } from './ServiceDetailModal';
 import { ServiceFormModal } from './ServiceFormModal';
 import { LOCATED_TYPES } from './ServiceTypeIcon';
 import { clientMetaFromForm, metaString, toIso, type SForm } from './serviceForm';
+import { ServicesBulkBar } from './ServicesBulkBar';
 import { ServicesActivityControl, ServicesFilterPopover } from './ServicesFilters';
 import { SERVICE_SORT_KEYS, serviceSortAccessors } from './servicesSort';
 import { ServicesTable } from './ServicesTable';
-
-// Quick-bump advances by one full billing period; hourly/onetime fall back to a month.
-const PERIOD_STEP: Partial<Record<Period, [number, ManipulateType]>> = {
-  monthly: [1, 'month'],
-  quarterly: [3, 'month'],
-  yearly: [1, 'year'],
-  weekly: [1, 'week'],
-  daily: [1, 'day'],
-};
-
-const bumpedDate = (s: Service): string | undefined => {
-  if (!s.nextBillingAt) return undefined;
-  const [n, unit] = PERIOD_STEP[s.period] ?? [1, 'month'];
-  // Slice the UTC date part before the math: dayjs(iso) parses in local time,
-  // which shifts midnight-UTC dates by a day in negative-offset timezones.
-  return toIso(dayjs(s.nextBillingAt.slice(0, 10)).add(n, unit).format('YYYY-MM-DD'));
-};
 
 export function ServicesPage() {
   const { t, i18n } = useTranslation();
@@ -329,35 +321,109 @@ export function ServicesPage() {
     }
   };
 
-  const [bumpTarget, setBumpTarget] = useState<Service | null>(null);
+  const [selectedUuids, setSelectedUuids] = useState<Set<string>>(() => new Set());
+  // Only rows on screen: a service hidden by the filter must not be changed unseen.
+  const selectedRows = (sorted ?? []).filter((s) => selectedUuids.has(s.uuid));
+  const [isBulkBusy, setIsBulkBusy] = useState(false);
+  // A new filter starts a new selection: old ticks must not resurface when it is widened later.
+  const changeFilter: typeof setFilter = (next) => {
+    setSelectedUuids(new Set());
+    setFilter(next);
+  };
+
+  // Only failed services stay ticked, ready for a retry.
+  const runBulk = async (
+    targets: Service[],
+    action: (s: Service) => Promise<unknown>,
+    successText: string,
+  ) => {
+    setIsBulkBusy(true);
+    const failed = await runForEach(targets, action);
+    setIsBulkBusy(false);
+    setSelectedUuids((prev) => remainingSelection(prev, targets, failed));
+    const [first] = failed;
+    if (!first) notifySuccess(successText);
+    else if (targets.length === 1) notifyError(apiErrorMessage(first.error));
+    else
+      notifyError(
+        t('services.bulk.failed', {
+          n: failed.length,
+          name: first.service.name,
+          error: apiErrorMessage(first.error),
+        }),
+      );
+    return failed;
+  };
+
+  const setActiveSelected = async (isActive: boolean) => {
+    const affected = needingSwitch(selectedRows, isActive);
+    await runBulk(
+      selectedRows,
+      async (s) => {
+        if (affected.includes(s)) await update.mutateAsync({ uuid: s.uuid, dto: { isActive } });
+      },
+      t(isActive ? 'services.bulk.enabledToast' : 'services.bulk.disabledToast', {
+        n: affected.length,
+      }),
+    );
+  };
+
+  const deleteSelected = async () => {
+    const n = selectedRows.length;
+    const synced = selectedRows.filter((s) => s.isManaged).length;
+    const text = [
+      t('services.bulk.confirmDelete', { n }),
+      ...(synced > 0 ? [t('services.bulk.confirmDeleteSynced', { n: synced })] : []),
+      selectedRows.map((s) => s.name).join('\n'),
+    ].join('\n\n');
+    if (!window.confirm(text)) return;
+    await runBulk(
+      selectedRows,
+      (s) => del.mutateAsync(s.uuid),
+      t('services.bulk.deletedToast', { n }),
+    );
+  };
+
+  const [bumpTargets, setBumpTargets] = useState<Service[] | null>(null);
   const createPayment = useCreatePayment();
+  const paidRenewals = useRef(new Set<string>());
+  const pay = (s: Service) =>
+    createPayment.mutateAsync({
+      accountUuid: s.accountUuid,
+      serviceUuid: s.uuid,
+      amount: s.cost,
+      currency: s.currency,
+      // Stored in the DB, so it is fixed in the UI language active at creation time.
+      description: t('services.bumpDescription'),
+      paymentDate: toIso(dayjs().format('YYYY-MM-DD'))!,
+      // `topup`, not `charge`: analytics treats charges as per-service detail of a top-up and
+      // skips them for providers that have top-ups — a manual renewal would vanish from spend.
+      type: 'topup',
+    });
   const doBump = async (withPayment: boolean) => {
-    const s = bumpTarget;
-    if (!s?.nextBillingAt) return;
-    try {
-      // Payment first: if it fails nothing has changed, and if the date update then
-      // fails, re-clicking with "bump only" completes the operation without a duplicate.
-      if (withPayment) {
-        await createPayment.mutateAsync({
-          accountUuid: s.accountUuid,
-          serviceUuid: s.uuid,
-          amount: s.cost,
-          currency: s.currency,
-          // Stored in the DB, so it is fixed in the UI language active at creation time.
-          description: t('services.bumpDescription'),
-          paymentDate: toIso(dayjs().format('YYYY-MM-DD'))!,
-          // `topup`, not `charge`: analytics treats charges as per-service detail of a top-up and
-          // skips them for providers that have top-ups — a manual renewal would vanish from spend.
-          type: 'topup',
-        });
-      }
-      await update.mutateAsync({ uuid: s.uuid, dto: { nextBillingAt: bumpedDate(s) } });
-      notifySuccess(t(withPayment ? 'services.bumpChargedToast' : 'services.updatedToast'));
-    } catch (e) {
-      notifyError(apiErrorMessage(e));
-    } finally {
-      setBumpTarget(null);
-    }
+    const targets = bumpTargets ?? [];
+    const failed = await runBulk(
+      targets,
+      (s) =>
+        renewService(s, {
+          pay: withPayment ? pay : undefined,
+          moveDate: ({ uuid }, nextBillingAt) =>
+            update.mutateAsync({ uuid, dto: { nextBillingAt } }),
+          paid: paidRenewals.current,
+        }),
+      targets.length === 1
+        ? t(withPayment ? 'services.bumpChargedToast' : 'services.updatedToast')
+        : t('services.bulk.renewedToast', {
+            n: targets.filter((s) => s.nextBillingAt).length,
+          }),
+    );
+    // The retry guard lives only as long as this page, so say which payments already exist.
+    const paid = failed.filter((f) => paidRenewals.current.has(renewalKey(f.service)));
+    if (paid.length > 0)
+      notifyError(
+        t('services.bulk.paidNotMoved', { names: paid.map((f) => f.service.name).join(', ') }),
+      );
+    setBumpTargets(null);
   };
 
   // The reset button doubles as the "view is not default" cue: a restored filter or sort is
@@ -368,20 +434,20 @@ export function ServicesPage() {
     <div className="space-y-6">
       <PageHeader
         title={t('services.title')}
-        controls={<ServicesActivityControl filter={filter} setFilter={setFilter} />}
+        controls={<ServicesActivityControl filter={filter} setFilter={changeFilter} />}
         actions={
           <>
             {viewActive && (
               <ResetViewButton
                 onClick={() => {
-                  setFilter({});
+                  changeFilter({});
                   resetSort();
                 }}
               />
             )}
             <ServicesFilterPopover
               filter={filter}
-              setFilter={setFilter}
+              setFilter={changeFilter}
               providers={providers}
               projectOptions={projectOptions}
               typeOptions={typeOptions}
@@ -404,8 +470,21 @@ export function ServicesPage() {
         sort={sort}
         onToggleSort={toggleSort}
         onRowClick={openDetail}
-        onBumpNextBilling={setBumpTarget}
+        onBumpNextBilling={(s) => setBumpTargets([s])}
+        selectedUuids={selectedUuids}
+        onSelectionChange={setSelectedUuids}
       />
+
+      {selectedRows.length > 0 && (
+        <ServicesBulkBar
+          selected={selectedRows}
+          isBusy={isBulkBusy}
+          onRenew={() => setBumpTargets(selectedRows)}
+          onSetActive={setActiveSelected}
+          onDelete={deleteSelected}
+          onClear={() => setSelectedUuids(new Set())}
+        />
+      )}
 
       <ServiceFormModal
         opened={createOpened}
@@ -441,11 +520,11 @@ export function ServicesPage() {
       />
 
       <BumpNextBillingDialog
-        service={bumpTarget}
-        nextDate={bumpTarget ? bumpedDate(bumpTarget) : undefined}
-        isPending={createPayment.isPending || update.isPending}
+        services={bumpTargets}
+        nextDateOf={bumpedDate}
+        isPending={isBulkBusy}
         onConfirm={doBump}
-        onClose={() => setBumpTarget(null)}
+        onClose={() => setBumpTargets(null)}
       />
     </div>
   );

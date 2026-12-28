@@ -1,6 +1,6 @@
 {
   "name": "infra-billing",
-  "version": "0.70.0",
+  "version": "0.71.0",
   "private": true,
   "description": "Personal self-hosted infra billing panel (NestJS + React/TS + shadcn/ui, PostgreSQL via Prisma)",
   "workspaces": [
@@ -22,7 +22,7 @@
     "format": "biome format --write",
     "check": "biome check",
     "check:fix": "biome check --write",
-    "test": "npm run build:shared && npm run build:backend && npm run test -w @infra/backend",
+    "test": "npm run build:shared && npm run build:backend && npm run test -w @infra/backend && npm run test -w @infra/frontend",
     "prisma:generate": "npm run prisma:generate -w @infra/backend",
     "prisma:migrate": "npm run prisma:migrate -w @infra/backend",
     "prisma:deploy": "npm run prisma:deploy -w @infra/backend",

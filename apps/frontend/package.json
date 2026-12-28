@@ -1,12 +1,13 @@
 {
   "name": "@infra/frontend",
-  "version": "0.70.0",
+  "version": "0.71.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test": "node --experimental-strip-types --test test/*.test.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -91,6 +91,26 @@ export const services = {
     },
     enabledToast: 'Service enabled',
     disabledToast: 'Service disabled',
+    bulk: {
+      label: 'Actions for selected services',
+      selected: 'Selected: {{n}}',
+      selectAll: 'Select all services',
+      selectOne: 'Select “{{name}}”',
+      clear: 'Clear selection',
+      renew: 'Renew',
+      renewText:
+        'Each service moves one billing period ahead. Add payments dated today, <mono>{{amount}}</mono> in total?',
+      renewSkipped: 'Skipped, no billing date: {{n}}',
+      renewedToast: 'Services renewed: {{n}}',
+      enabledToast: 'Services enabled: {{n}}',
+      disabledToast: 'Services disabled: {{n}}',
+      deletedToast: 'Services deleted: {{n}}',
+      confirmDelete: 'Delete services ({{n}})?',
+      confirmDeleteSynced:
+        'Synced from a provider: {{n}}. The next sync will add them back without your project, edits and payment links while the provider still returns them. To drop them from expenses, use “Disable”.',
+      paidNotMoved: 'Payment already recorded, date not moved: {{names}}. Retry with “Bump only”.',
+      failed: 'Failed for {{n}}, still selected. {{name}}: {{error}}',
+    },
   },
   ru: {
     title: 'Сервисы',
@@ -183,5 +203,26 @@ export const services = {
     },
     enabledToast: 'Сервис включён',
     disabledToast: 'Сервис отключён',
+    bulk: {
+      label: 'Действия с выбранными сервисами',
+      selected: 'Выбрано: {{n}}',
+      selectAll: 'Выбрать все сервисы',
+      selectOne: 'Выбрать «{{name}}»',
+      clear: 'Снять выбор',
+      renew: 'Продлить',
+      renewText:
+        'Каждый сервис сдвинется на один свой период. Добавить платежи сегодняшней датой, всего <mono>{{amount}}</mono>?',
+      renewSkipped: 'Без даты списания, будут пропущены: {{n}}',
+      renewedToast: 'Продлено сервисов: {{n}}',
+      enabledToast: 'Включено сервисов: {{n}}',
+      disabledToast: 'Отключено сервисов: {{n}}',
+      deletedToast: 'Удалено сервисов: {{n}}',
+      confirmDelete: 'Удалить сервисы ({{n}})?',
+      confirmDeleteSynced:
+        'Из синка: {{n}}. Пока провайдер их отдаёт, следующий синк добавит их снова, но без проекта, правок и связи с платежами. Чтобы убрать их из расходов, используйте «Отключить».',
+      paidNotMoved:
+        'Платёж уже записан, дата не перенесена: {{names}}. Повторите через «Только перенос».',
+      failed: 'Не удалось: {{n}}, они остались выбранными. {{name}}: {{error}}',
+    },
   },
 };

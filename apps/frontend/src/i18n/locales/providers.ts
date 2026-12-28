@@ -210,9 +210,9 @@ export const providers = {
       cloudRuTenantId: 'Object Storage tenant ID (optional)',
       cloudRuTenantIdDesc:
         'To list buckets: Storage → Object Storage → API settings. The key also needs an Object Storage role.',
-      vkCloudUsername: 'Login (email)',
+      vkCloudUsername: 'Login',
       vkCloudUsernameDesc:
-        'A VK Cloud user with API access enabled (project settings → API access). Viewer role is enough.',
+        'A VK Cloud project user or service user (svc-…) with API access enabled (project settings → API access). Viewer role is enough.',
       vkCloudProjectId: 'Project ID',
       vkCloudProjectIdDesc: 'OpenStack project ID from project settings → API access (Project ID).',
       vkCloudPid: 'Project PID (optional)',
@@ -564,9 +564,9 @@ export const providers = {
       cloudRuTenantId: 'Tenant ID Object Storage (необязательно)',
       cloudRuTenantIdDesc:
         'Для списка бакетов: «Хранение данных» → Object Storage → «Параметры работы с API». Ключу нужна и роль Object Storage.',
-      vkCloudUsername: 'Логин (email)',
+      vkCloudUsername: 'Логин',
       vkCloudUsernameDesc:
-        'Пользователь VK Cloud с включённым доступом по API («Настройки проекта» → «Доступ по API»). Достаточно роли наблюдателя.',
+        'Пользователь проекта или сервисный пользователь VK Cloud (svc-…) с включённым доступом по API («Настройки проекта» → «Доступ по API»). Достаточно роли наблюдателя.',
       vkCloudProjectId: 'Project ID',
       vkCloudProjectIdDesc:
         'ID проекта OpenStack из «Настройки проекта» → «Доступ по API» (Project ID).',

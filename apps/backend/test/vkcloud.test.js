@@ -20,14 +20,22 @@ const catalog = [
   },
 ];
 
-function stub(connector, { report = [], servers = [], floatingips = [], ports = [] } = {}) {
+function stub(connector, options = {}) {
+  const {
+    report = [],
+    servers = [],
+    floatingips = [],
+    ports = [],
+    domain = 'users',
+    username = credentials.username,
+  } = options;
   const calls = { auth: 0, report: 0, urls: [] };
   connector.http.post = async (url, body) => {
     calls.auth++;
     assert.equal(url, 'https://infra.mail.ru/infra/identity/v3/auth/tokens');
     assert.deepEqual(body.auth.identity.password.user, {
-      domain: { name: 'users' },
-      name: credentials.username,
+      domain: { name: domain },
+      name: username,
       password: credentials.password,
     });
     assert.deepEqual(body.auth.scope, { project: { id: credentials.projectId } });
@@ -77,6 +85,15 @@ test('balance is the personal account only, PID falls back to the Keystone proje
     calls.urls[0],
     'https://msk.cloud.vk.ru/billing/public/v1/projects/mcs42/balances/amount',
   );
+});
+
+test('service users authenticate in the service-users domain', async () => {
+  const username = 'svc-test';
+  const connector = new VkCloudConnector({ ...credentials, username });
+  const calls = stub(connector, { username, domain: 'service-users' });
+  const account = await connector.fetchAccount(new AbortController().signal);
+  assert.equal(account.balance.toString(), '1234.5');
+  assert.equal(calls.auth, 1);
 });
 
 test('VMs carry attached disk and IP cost, other live resources become services', async () => {
@@ -156,6 +173,28 @@ test('charges use money only and drop days that round to zero', async () => {
   const payments = await connector.fetchPayments(new AbortController().signal);
   assert.equal(payments.length, 1);
   assert.equal(payments[0].amount.toString(), '1.5');
+});
+
+test('report amounts accept scientific notation', async () => {
+  const connector = new VkCloudConnector(credentials);
+  stub(connector, {
+    report: [
+      row('vm1', '1.5E+0', 2, { bonus: '5e-1' }),
+      row('bucket1', '0', 2, {
+        bonus: '5E-1',
+        service_code: 's3h',
+        service_name: 'S3',
+        resource_type: 'storage',
+      }),
+    ],
+  });
+  const signal = new AbortController().signal;
+  const payments = await connector.fetchPayments(signal);
+  assert.equal(payments.length, 1);
+  assert.equal(payments[0].amount.toString(), '1.5');
+  const services = await connector.fetchServices(signal);
+  const bucket = services.find((s) => s.externalId === 'bucket1');
+  assert.equal(bucket.cost.toString(), '0.5');
 });
 
 test('credentials: required fields, merge on edit, form field mapping', () => {

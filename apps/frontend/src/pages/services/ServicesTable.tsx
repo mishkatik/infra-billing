@@ -8,6 +8,7 @@ import { InkGlyph } from '@/components/ink/InkGlyph';
 import { SortableTableHead } from '@/components/SortableTableHead';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Table,
   TableBody,
@@ -34,7 +35,7 @@ import {
 
 const NAME_MAX_LENGTH = 40;
 const DESCRIPTION_MAX_LENGTH = 60;
-const COLUMNS = 9;
+const COLUMNS = 10;
 
 // Metered and one-off services are left out, as in the dashboard's overdue list: a past date
 // there only means the next sync hasn't moved it yet.
@@ -58,6 +59,8 @@ interface ServicesTableProps {
   onToggleSort: (key: ServiceSortKey) => void;
   onRowClick: (s: Service) => void;
   onBumpNextBilling: (s: Service) => void;
+  selectedUuids: ReadonlySet<string>;
+  onSelectionChange: (uuids: Set<string>) => void;
 }
 
 export function ServicesTable({
@@ -71,6 +74,8 @@ export function ServicesTable({
   onToggleSort,
   onRowClick,
   onBumpNextBilling,
+  selectedUuids,
+  onSelectionChange,
 }: ServicesTableProps) {
   const { t } = useTranslation();
   const mainLabel = t('common.accountMain');
@@ -82,14 +87,31 @@ export function ServicesTable({
       className={className}
     />
   );
+  const selectedCount = services?.filter((s) => selectedUuids.has(s.uuid)).length ?? 0;
+  const allSelected = selectedCount > 0 && selectedCount === services?.length;
+  const toggleOne = (uuid: string) => {
+    const next = new Set(selectedUuids);
+    if (!next.delete(uuid)) next.add(uuid);
+    onSelectionChange(next);
+  };
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <CardHeadRow title={t('services.title')} count={services?.length} />
       <div className="overflow-x-auto">
-        <Table className="min-w-[920px]">
+        <Table className="min-w-[960px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-10 pl-6">
+                <Checkbox
+                  aria-label={t('services.bulk.selectAll')}
+                  checked={allSelected || (selectedCount > 0 && 'indeterminate')}
+                  disabled={!services?.length}
+                  onCheckedChange={() =>
+                    onSelectionChange(new Set(allSelected ? [] : services?.map((s) => s.uuid)))
+                  }
+                />
+              </TableHead>
+              <TableHead className="w-10">
                 <span className="sr-only">{t('services.colStatus')}</span>
               </TableHead>
               {sortHead('name', t('services.colName'))}
@@ -116,6 +138,7 @@ export function ServicesTable({
                 <TableRow
                   key={s.uuid}
                   tabIndex={0}
+                  data-state={selectedUuids.has(s.uuid) ? 'selected' : undefined}
                   onClick={() => onRowClick(s)}
                   onKeyDown={(e) => {
                     // Keyboard access: rows act as buttons opening the detail modal.
@@ -129,7 +152,25 @@ export function ServicesTable({
                     !s.isActive && 'opacity-50',
                   )}
                 >
-                  <TableCell className="w-10 pl-6">
+                  {/* The whole cell is the tick's hit area: a near miss must not open the row modal. */}
+                  <TableCell
+                    className="w-10 p-0"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    <label
+                      htmlFor={`select-${s.uuid}`}
+                      className="flex h-12 cursor-pointer items-center pl-6"
+                    >
+                      <Checkbox
+                        id={`select-${s.uuid}`}
+                        aria-label={t('services.bulk.selectOne', { name: s.name })}
+                        checked={selectedUuids.has(s.uuid)}
+                        onCheckedChange={() => toggleOne(s.uuid)}
+                      />
+                    </label>
+                  </TableCell>
+                  <TableCell className="w-10">
                     <InkGlyph
                       state={s.isActive ? 'ok' : 'off'}
                       label={t(s.isActive ? 'services.statusActive' : 'services.statusInactive')}
