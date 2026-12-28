@@ -96,6 +96,8 @@ export const providers = {
       apiTokenDescUltahost: 'Use a read-only UltaHost Client API key.',
       apiTokenDescH2nexus:
         'H2NEXUS control panel → account security settings → API keys: a key with the read scope. It works only from the addresses listed in it, so add the IP of this server (or of the SOCKS proxy set below). A key lives for 365 days at most. Syncs the balance (USD), servers with the renewal price and expiry date, top-ups and charges.',
+      apiTokenDescSenko:
+        'Senko Digital client area → API tokens: a token starting with snk_. If it is limited to certain addresses, add the IP of this server (or of the SOCKS proxy set below). Syncs the balance, servers, domains and DNS hosting with prices and paid-until dates, top-ups and charges.',
       apiTokenDescGigahost:
         'Gigahost Flux panel → API keys: a key with read access to servers and billing. Syncs the prepaid account credit, servers and other subscriptions with their price (excl. VAT) and paid invoices.',
       apiTokenDescServerspace:
@@ -265,6 +267,7 @@ export const providers = {
       akenaiToken: 'Enter the Akenai API token',
       ultahostToken: 'Enter the UltaHost API key',
       h2nexusToken: 'Enter the H2NEXUS API key',
+      senkoToken: 'Enter the Senko Digital API token',
       gigahostToken: 'Enter the Gigahost API key',
       serverspaceToken: 'Enter the Serverspace API key',
       yandexKey: 'Paste the Yandex Cloud service account authorized key (JSON)',
@@ -445,6 +448,8 @@ export const providers = {
       apiTokenDescUltahost: 'Ключ клиентского API UltaHost с правом чтения.',
       apiTokenDescH2nexus:
         'Панель H2NEXUS → настройки безопасности аккаунта → API-ключи: ключ с доступом read. Он работает только с адресов, указанных в нём, поэтому добавьте IP этого сервера (или SOCKS-прокси, заданного ниже). Срок жизни ключа — до 365 дней. Синхронизируются баланс (USD), серверы с ценой продления и датой окончания, пополнения и списания.',
+      apiTokenDescSenko:
+        'Личный кабинет Senko Digital → API-токены: токен вида snk_…. Если он ограничен по адресам, добавьте IP этого сервера (или SOCKS-прокси, заданного ниже). Синхронизируются баланс, серверы, домены и DNS-хостинг с ценами и датами окончания, пополнения и списания.',
       apiTokenDescGigahost:
         'Панель Gigahost Flux → API-ключи (API-nøkler): ключ с правом чтения серверов и биллинга. Синхронизируются предоплаченный кредит аккаунта, серверы и прочие подписки с ценой (без НДС) и оплаченные счета.',
       apiTokenDescServerspace:
@@ -618,6 +623,7 @@ export const providers = {
       akenaiToken: 'Укажите API-токен Akenai',
       ultahostToken: 'Укажите API-ключ UltaHost',
       h2nexusToken: 'Укажите API-ключ H2NEXUS',
+      senkoToken: 'Укажите API-токен Senko Digital',
       gigahostToken: 'Укажите API-ключ Gigahost',
       serverspaceToken: 'Укажите API-ключ Serverspace',
       yandexKey: 'Вставьте авторизованный ключ сервисного аккаунта Yandex Cloud (JSON)',

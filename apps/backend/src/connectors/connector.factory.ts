@@ -20,6 +20,7 @@ import type { DoubleServersCredentials } from './doubleservers/doubleservers.typ
 import { GcoreConnector } from './gcore/gcore.connector';
 import { UltaHostConnector } from './ultahost/ultahost.connector';
 import { H2NexusConnector } from './h2nexus/h2nexus.connector';
+import { SenkoConnector } from './senko/senko.connector';
 import { GigahostConnector } from './gigahost/gigahost.connector';
 import { ServerspaceConnector } from './serverspace/serverspace.connector';
 import type { ServerspaceCredentials } from './serverspace/serverspace.types';
@@ -171,6 +172,9 @@ export class ConnectorFactory {
       case 'h2nexus':
         // H2NEXUS secret is the raw API key (h2k_…, sent as the Authorization Bearer header).
         return new H2NexusConnector(token);
+      case 'senko':
+        // Senko secret is the raw API token (snk_…, sent as the Authorization Bearer header).
+        return new SenkoConnector(token);
       case 'gigahost':
         // Gigahost secret is the raw API key (flux_live_…, sent as the Authorization Bearer header).
         return new GigahostConnector(token);
