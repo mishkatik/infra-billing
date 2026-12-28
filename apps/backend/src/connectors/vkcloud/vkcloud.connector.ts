@@ -48,6 +48,9 @@ const tokenSchema = z.object({
   }),
 });
 
+// VK Cloud returns tiny amounts in scientific notation (e.g. "1.0871886E-7").
+const amount = z.string().regex(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/);
+
 const reportSchema = z.object({
   items: z.array(
     z
@@ -58,8 +61,8 @@ const reportSchema = z.object({
         resource_id: z.string().nullish(),
         resource_type: z.string().nullish(),
         resource_subtype: z.string().nullish(),
-        money: z.string().regex(/^-?\d+(\.\d+)?$/),
-        bonus: z.string().regex(/^-?\d+(\.\d+)?$/),
+        money: amount,
+        bonus: amount,
       })
       .loose(),
   ),
@@ -298,13 +301,16 @@ export class VkCloudConnector implements Connector {
 
   private async signIn(signal: AbortSignal): Promise<Session> {
     const { username, password, projectId } = this.credentials;
+    // Service users (svc-…) live in the dedicated `service-users` domain; regular project users
+    // (email) live in `users`.
+    const domain = username.startsWith('svc-') ? 'service-users' : 'users';
     const { headers, data } = await this.http.post(
       KEYSTONE_URL,
       {
         auth: {
           identity: {
             methods: ['password'],
-            password: { user: { domain: { name: 'users' }, name: username, password } },
+            password: { user: { domain: { name: domain }, name: username, password } },
           },
           scope: { project: { id: projectId } },
         },
