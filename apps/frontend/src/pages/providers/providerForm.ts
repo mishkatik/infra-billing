@@ -214,8 +214,8 @@ export function validateAccountCredentials(
     return t('providers.err.begetCreds');
   if (requireCreds && kind === 'doubleservers' && !(v.username && v.password))
     return t('providers.err.doubleserversCreds');
-  if (requireCreds && kind === 'tubehosting' && !(v.username && v.password))
-    return t('providers.err.tubehostingCreds');
+  if (requireCreds && kind === 'tubehosting' && !v.token)
+    return t('providers.err.tubehostingToken');
   if (requireCreds && kind === 'vultr' && !v.token) return t('providers.err.vultrToken');
   if (requireCreds && kind === 'porkbun' && !(v.token && v.secretKey))
     return t('providers.err.porkbunCreds');
