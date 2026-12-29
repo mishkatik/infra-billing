@@ -51,7 +51,7 @@ import type { SpaceshipCredentials } from './spaceship/spaceship.types';
 import { StormwallConnector } from './stormwall/stormwall.connector';
 import { TimewebConnector } from './timeweb/timeweb.connector';
 import { TubeHostingConnector } from './tubehosting/tubehosting.connector';
-import type { TubeHostingCredentials } from './tubehosting/tubehosting.types';
+import { parseTubeHostingCredentials } from './tubehosting/tubehosting.types';
 import { VdsinaConnector } from './vdsina/vdsina.connector';
 import type { VdsinaCredentials } from './vdsina/vdsina.types';
 import { VkCloudConnector } from './vkcloud/vkcloud.connector';
@@ -143,8 +143,9 @@ export class ConnectorFactory {
         // DataPacket secret is the raw API key (single string, sent as the Authorization Bearer header).
         return new DatapacketConnector(token);
       case 'tubehosting':
-        // Tube-Hosting secret is JSON: { username (email), password, totpSecret? } (panel login).
-        return new TubeHostingConnector(JSON.parse(token) as TubeHostingCredentials);
+        // Tube-Hosting secret is the raw API key (th_…). Accounts saved before API keys existed hold
+        // the panel login as JSON; the parser accepts both.
+        return new TubeHostingConnector(parseTubeHostingCredentials(token));
       case 'gcore':
         // Gcore secret is the raw permanent API token (sent as `Authorization: APIKey <token>`).
         return new GcoreConnector(token);

@@ -94,6 +94,8 @@ export const providers = {
         'Go to console.hetzner.com. Open "Projects" → "Default" → "Security" → "API Tokens" → "Generate API Token", enter any name, then "Generate API Token".',
       apiTokenDescRuvds: 'Create a read-only API token in the RUVDS control panel.',
       apiTokenDescUltahost: 'Use a read-only UltaHost Client API key.',
+      apiTokenDescTubehosting:
+        'Tube-Hosting panel → API keys: a key with the account:read, services:read and billing:read scopes (the "Read only" preset works). With a key limited to selected services only those are synced, with their charges and without the account top-ups. If the key has an IP list, add the IP of this server (or of the SOCKS proxy set below). An email and password saved earlier keep working until you enter a key. Syncs the balance (EUR), service groups (price, next renewal) and payments: top-ups and renewal charges.',
       apiTokenDescH2nexus:
         'H2NEXUS control panel → account security settings → API keys: a key with the read scope. It works only from the addresses listed in it, so add the IP of this server (or of the SOCKS proxy set below). A key lives for 365 days at most. Syncs the balance (USD), servers with the renewal price and expiry date, top-ups and charges.',
       apiTokenDescSenko:
@@ -176,10 +178,6 @@ export const providers = {
         'Go to "BACKUP LOGIN VIA EMAIL". Enter the email and password, then click "Attach email". Enter the code sent to your email and click "Confirm". Enter the credentials in the fields below.',
       doubleserversSetupStep3:
         'Optional. Go to "Authenticator app" and click "Connect". Enter the key you receive, confirm it in an external authenticator, click "Confirm", then paste the same key into the field below.',
-      tubehostingLoginDesc:
-        'Email and password of the cp.tube-hosting.com account (there are no API keys; the sync logs in to the panel). Syncs the balance, service groups (price, next renewal) and payments: top-ups and renewal charges.',
-      tubehostingTotpDesc:
-        'Optional. Only if authenticator-app 2FA is confirmed on the account: the base32 key shown when the authenticator was added.',
       porkbunApiKey: 'API key',
       porkbunApiKeyDesc: 'Porkbun → Account → API Access → create an API key',
       porkbunSecretKey: 'Secret API key',
@@ -239,7 +237,7 @@ export const providers = {
       netcupToken: 'Authorize via netcup or paste a refresh token',
       begetCreds: 'Enter the Beget login and password',
       doubleserversCreds: 'Enter the Double Servers email and password',
-      tubehostingCreds: 'Enter the Tube-Hosting email and password',
+      tubehostingToken: 'Enter the Tube-Hosting API key',
       vultrToken: 'Enter the Vultr API key',
       porkbunCreds: 'Enter the Porkbun API key and secret key',
       spaceshipCreds: 'Enter the Spaceship API key and secret',
@@ -446,6 +444,8 @@ export const providers = {
         'Зайдите на console.hetzner.com. Перейдите в "Проекты" → "Default" → "Безопасность" → "API-токены" → "Создать API-токен", введите любое имя, затем "Создать API-токен".',
       apiTokenDescRuvds: 'Создайте API-токен с правами на чтение в личном кабинете RUVDS.',
       apiTokenDescUltahost: 'Ключ клиентского API UltaHost с правом чтения.',
+      apiTokenDescTubehosting:
+        'Панель Tube-Hosting → API keys: ключ с доступами account:read, services:read и billing:read (подойдёт набор «Read only»). Если ключ ограничен выбранными услугами, синхронизируются только они и списания за них, без общих пополнений аккаунта. Если в ключе задан список IP, добавьте IP этого сервера (или SOCKS-прокси, заданного ниже). Ранее сохранённые email и пароль продолжат работать, пока вы не укажете ключ. Синхронизируются баланс (EUR), группы услуг (цена, дата продления) и платежи: пополнения и списания за продления.',
       apiTokenDescH2nexus:
         'Панель H2NEXUS → настройки безопасности аккаунта → API-ключи: ключ с доступом read. Он работает только с адресов, указанных в нём, поэтому добавьте IP этого сервера (или SOCKS-прокси, заданного ниже). Срок жизни ключа — до 365 дней. Синхронизируются баланс (USD), серверы с ценой продления и датой окончания, пополнения и списания.',
       apiTokenDescSenko:
@@ -529,10 +529,6 @@ export const providers = {
         'Перейдите к "BACKUP LOGIN VIA EMAIL". Введите email и пароль и нажмите "Attach email". Введите код, отправленный на почту, и нажмите "Confirm". Введите креды в поля ниже.',
       doubleserversSetupStep3:
         'Опционально. Перейдите к "Authenticator app" и нажмите "Connect". Введите полученный ключ и подтвердите его через внешний аутентификатор, нажмите "Confirm", а затем продублируйте тот же самый ключ в поле ниже.',
-      tubehostingLoginDesc:
-        'Email и пароль аккаунта cp.tube-hosting.com (API-ключей нет — синк логинится в панель). Синхронизируются баланс, группы услуг (цена, дата продления) и платежи: пополнения и списания за продления.',
-      tubehostingTotpDesc:
-        'Опционально. Только если на аккаунте подтверждена 2FA через приложение-аутентификатор: base32-ключ, который показывался при его добавлении.',
       porkbunApiKey: 'API-ключ',
       porkbunApiKeyDesc: 'Porkbun → Account → API Access → создать API-ключ',
       porkbunSecretKey: 'Секретный API-ключ',
@@ -594,7 +590,7 @@ export const providers = {
       netcupToken: 'Авторизуйтесь через netcup или вставьте refresh-токен',
       begetCreds: 'Укажите логин и пароль Beget',
       doubleserversCreds: 'Укажите email и пароль Double Servers',
-      tubehostingCreds: 'Укажите email и пароль Tube-Hosting',
+      tubehostingToken: 'Укажите API-ключ Tube-Hosting',
       vultrToken: 'Укажите API-ключ Vultr',
       porkbunCreds: 'Укажите API-ключ и секретный ключ Porkbun',
       spaceshipCreds: 'Укажите API-ключ и секрет Spaceship',

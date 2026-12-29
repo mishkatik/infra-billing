@@ -12,9 +12,11 @@ import {
 } from './tubehosting.mapper';
 import {
   TubeHostingCredentials,
+  TubeHostingLogin,
   tubeHostingLoginSchema,
   tubeHostingMeSchema,
   tubeHostingPaymentsPageSchema,
+  TubeHostingServiceGroup,
   tubeHostingServiceGroupSchema,
   tubeHostingTokensSchema,
 } from './tubehosting.types';
@@ -24,16 +26,20 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 200; // safety cap so a broken pagination contract can't loop forever
 
 const TWO_FACTOR_MESSAGE =
-  'Tube-Hosting: authenticator-app (TOTP) 2FA is enabled but no TOTP secret is set. Add the base32 ' +
-  'TOTP secret in the provider settings so the sync can generate the one-time code itself.';
+  'Tube-Hosting: authenticator-app (TOTP) 2FA is enabled but no TOTP secret is stored. Add an API ' +
+  'key in the provider settings: the sync will use it instead of the email and password.';
 
 type Tokens = z.infer<typeof tubeHostingTokensSchema>;
 
 /**
- * Tube-Hosting panel API (https://api.tube-hosting.com — the JSON API behind cp.tube-hosting.com;
- * no public API keys). Login is email + password (`POST /login`); with a confirmed TOTP device the
- * session is then confirmed via `POST /confirmSession`. Access tokens live ~2 minutes, so a 401
- * refreshes the session (`POST /refreshSession`) and, failing that, logs in again.
+ * Tube-Hosting API (https://api.tube-hosting.com, spec at /docs). Auth is an API key (th_…) with
+ * the account:read, services:read and billing:read scopes, sent as the Authorization Bearer header.
+ * A key can be limited to selected services; the ledger is still the whole account's, so it is then
+ * cut down to those services (see `fetchPayments`).
+ *
+ * Accounts saved before API keys existed still sign in with the panel login: `POST /login`, then
+ * `POST /confirmSession` if a TOTP device is confirmed. Those access tokens live ~2 minutes, so a
+ * 401 refreshes the session (`POST /refreshSession`) and, failing that, logs in again.
  */
 export class TubeHostingConnector implements Connector {
   private readonly http: AxiosInstance;
@@ -61,13 +67,54 @@ export class TubeHostingConnector implements Connector {
   }
 
   async fetchServices(signal: AbortSignal): Promise<ServiceData[]> {
+    const groups = await this.fetchGroups(signal);
+    return groups.filter(isLiveTubeHostingGroup).map(mapTubeHostingGroup);
+  }
+
+  /**
+   * Top-ups and renewal charges. `/payments` ignores the key's service limit, so with a limited key
+   * only the charges of its own services are kept: the rest, including the top-ups, pays for
+   * servers this key is not meant to cover.
+   */
+  async fetchPayments(signal: AbortSignal): Promise<PaymentData[]> {
+    const payments = await this.fetchLedger(signal);
+    const creds = this.creds;
+    if (!('apiKey' in creds)) return payments;
+
+    const visible = new Set((await this.fetchGroups(signal)).map((g) => String(g.id)));
+    const foreign = payments.find((p) => p.serviceExternalId && !visible.has(p.serviceExternalId));
+    if (!foreign?.serviceExternalId) return payments;
+    if (!(await this.isHiddenFromKey(creds.apiKey, foreign.serviceExternalId, signal)))
+      return payments;
+    return payments.filter((p) => p.serviceExternalId && visible.has(p.serviceExternalId));
+  }
+
+  private async fetchGroups(signal: AbortSignal): Promise<TubeHostingServiceGroup[]> {
     const raw = await this.get('/servicegroups/currents', signal, { primaryOnly: false });
     const groups = tubeHostingServiceGroupSchema.array().safeParse(raw);
     if (!groups.success) throw new Error('Tube-Hosting: invalid service list response');
-    return groups.data.filter(isLiveTubeHostingGroup).map(mapTubeHostingGroup);
+    return groups.data;
   }
 
-  async fetchPayments(signal: AbortSignal): Promise<PaymentData[]> {
+  /**
+   * A billed group missing from the service list has either ended (an unlimited key still reads it)
+   * or is outside the key's service limit (403).
+   */
+  private async isHiddenFromKey(
+    apiKey: string,
+    groupId: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    const path = `/servicegroups/${groupId}/current`;
+    const res = await this.send('get', path, undefined, signal, undefined, apiKey);
+    if (res.status === 403) return true;
+    if (res.status >= 400 && res.status !== 404) {
+      throw apiError(`GET ${path}`, res.status, res.data);
+    }
+    return false;
+  }
+
+  private async fetchLedger(signal: AbortSignal): Promise<PaymentData[]> {
     const out: PaymentData[] = [];
     let seen = 0;
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -82,14 +129,20 @@ export class TubeHostingConnector implements Connector {
     throw new Error('Tube-Hosting: payments pagination limit exceeded');
   }
 
-  /** Authenticated GET; one 401 renews the session and retries. */
+  /** Authenticated GET; with a panel login, one 401 renews the session and retries. */
   private async get(
     path: string,
     signal: AbortSignal,
     params?: Record<string, unknown>,
   ): Promise<unknown> {
+    const creds = this.creds;
+    if ('apiKey' in creds) {
+      const res = await this.send('get', path, undefined, signal, params, creds.apiKey);
+      if (res.status >= 400) throw apiError(`GET ${path}`, res.status, res.data);
+      return res.data;
+    }
     for (let attempt = 0; attempt < 2; attempt++) {
-      const tokens = await this.session(signal, attempt > 0);
+      const tokens = await this.session(creds, signal, attempt > 0);
       const res = await this.send('get', path, undefined, signal, params, tokens.accessToken);
       if (res.status === 401 && attempt === 0) continue;
       if (res.status >= 400) throw apiError(`GET ${path}`, res.status, res.data);
@@ -98,7 +151,11 @@ export class TubeHostingConnector implements Connector {
     throw new Error('Tube-Hosting: session renewal failed');
   }
 
-  private async session(signal: AbortSignal, renew: boolean): Promise<Tokens> {
+  private async session(
+    creds: TubeHostingLogin,
+    signal: AbortSignal,
+    renew: boolean,
+  ): Promise<Tokens> {
     if (this.tokens && !renew) return this.tokens;
     if (this.tokens && renew) {
       const res = await this.send(
@@ -115,17 +172,17 @@ export class TubeHostingConnector implements Connector {
         return this.tokens;
       }
     }
-    this.tokens = await this.login(signal);
+    this.tokens = await this.login(creds, signal);
     return this.tokens;
   }
 
-  private async login(signal: AbortSignal): Promise<Tokens> {
+  private async login(creds: TubeHostingLogin, signal: AbortSignal): Promise<Tokens> {
     const res = await this.send(
       'post',
       '/login',
       {
-        mail: this.creds.username,
-        password: this.creds.password,
+        mail: creds.username,
+        password: creds.password,
         token: null,
       },
       signal,
@@ -141,7 +198,7 @@ export class TubeHostingConnector implements Connector {
     // Keep only the tokens: userData carries personal account details.
     const { accessToken, refreshToken } = login.data;
     if (!devices.length) return { accessToken, refreshToken };
-    if (!this.creds.totpSecret) throw new Error(TWO_FACTOR_MESSAGE);
+    if (!creds.totpSecret) throw new Error(TWO_FACTOR_MESSAGE);
 
     // The secret belongs to one of the confirmed devices; the API doesn't say which.
     let lastStatus = 0;
@@ -153,7 +210,7 @@ export class TubeHostingConnector implements Connector {
           refreshToken,
           data: {
             deviceId: device.id,
-            code: totpCode(this.creds.totpSecret, Date.now()),
+            code: totpCode(creds.totpSecret, Date.now()),
             type: 'TOTP',
           },
         },
@@ -185,7 +242,7 @@ export class TubeHostingConnector implements Connector {
       });
     } catch (error) {
       if (signal.aborted) throw error;
-      // Axios errors carry the request body (password) and headers: never pass them to logs.
+      // Axios errors carry the request body (password) and headers (API key): never pass them to logs.
       const code = axios.isAxiosError(error) && error.code ? ` (${error.code})` : '';
       throw new Error(`Tube-Hosting: request to ${path} failed${code}`);
     }
