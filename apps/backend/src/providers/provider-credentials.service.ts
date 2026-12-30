@@ -20,6 +20,7 @@ import {
   parseIshostingCredentials,
 } from '@connectors/ishosting/ishosting.types';
 import { vkCloudCredentialsSchema } from '@connectors/vkcloud/vkcloud.connector';
+import { parseTubeHostingCredentials } from '@connectors/tubehosting/tubehosting.types';
 import { VDSINA_BASE_URLS } from '@connectors/vdsina/vdsina.types';
 import { SERVERSPACE_BASE_URLS } from '@connectors/serverspace/serverspace.types';
 import type { YandexCredentials } from '../connectors/yandex/yandex.types';
@@ -67,7 +68,7 @@ export class ProviderCredentialsService {
         useCatalogNames: c.useCatalogNames !== false,
       };
     }
-    if (kind === 'beget' || kind === 'doubleservers' || kind === 'tubehosting') {
+    if (kind === 'beget' || kind === 'doubleservers') {
       const c = this.decodeCredentials(enc);
       return { username: c.username ?? null };
     }
@@ -181,7 +182,8 @@ export class ProviderCredentialsService {
         hasApiPassword: Boolean(c.apiPassword),
       };
     }
-    if (kind === 'doubleservers' || kind === 'tubehosting') {
+    if (kind === 'tubehosting') return { hasToken: Boolean(this.tubeHostingApiKey(enc)) };
+    if (kind === 'doubleservers') {
       return { hasPassword: Boolean(c.password), hasTotpSecret: Boolean(c.totpSecret) };
     }
     return { hasToken: true };
@@ -300,7 +302,11 @@ export class ProviderCredentialsService {
       if (c.apiPassword) out.apiPassword = c.apiPassword;
       return out;
     }
-    if (kind === 'doubleservers' || kind === 'tubehosting') {
+    if (kind === 'tubehosting') {
+      const token = this.tubeHostingApiKey(enc);
+      return token ? { token } : {};
+    }
+    if (kind === 'doubleservers') {
       const out: ProviderCredentialsReveal = {};
       if (c.password) out.password = c.password;
       if (c.totpSecret) out.totpSecret = c.totpSecret;
@@ -536,7 +542,7 @@ export class ProviderCredentialsService {
       if (apiPassword) creds.apiPassword = apiPassword;
       return this.crypto.encrypt(JSON.stringify(creds));
     }
-    if (kind === 'doubleservers' || kind === 'tubehosting') {
+    if (kind === 'doubleservers') {
       // JSON { username (email), password, totpSecret? }; merge so a partial edit works.
       const supplied = dto.username || dto.password || dto.totpSecret;
       if (!supplied) return null;
@@ -544,8 +550,7 @@ export class ProviderCredentialsService {
       const username = dto.username ?? base.username;
       const password = dto.password ?? base.password;
       if (!username || !password) {
-        const label = kind === 'tubehosting' ? 'Tube-Hosting' : 'Double Servers';
-        throw new BadRequestException(`Provide the ${label} email and password together`);
+        throw new BadRequestException('Provide the Double Servers email and password together');
       }
       const creds: Record<string, string> = { username, password };
       const totpSecret = dto.totpSecret ?? base.totpSecret;
@@ -731,6 +736,13 @@ export class ProviderCredentialsService {
     if (!enc) return {};
     const raw = this.decryptRaw(enc);
     return raw ? parseOpenRouterCredentials(raw) : {};
+  }
+
+  /** The stored Tube-Hosting API key, or null for an account that still holds the panel login. */
+  private tubeHostingApiKey(enc: Uint8Array): string | null {
+    const raw = this.decryptRaw(enc);
+    const creds = raw ? parseTubeHostingCredentials(raw) : null;
+    return creds && 'apiKey' in creds ? creds.apiKey : null;
   }
 
   private decryptRaw(enc: Uint8Array): string | null {

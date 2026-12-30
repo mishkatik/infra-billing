@@ -1,13 +1,24 @@
 import { z } from 'zod';
 
-// Tube-Hosting has no public API docs: the shapes below are what the panel's own JSON API
-// (https://api.tube-hosting.com, used by cp.tube-hosting.com) returns, limited to the fields
+// Tube-Hosting API (https://api.tube-hosting.com, OpenAPI spec at /docs), limited to the fields
 // the connector reads. Money is in euro cents.
 
-export interface TubeHostingCredentials {
+/** Panel login, stored by accounts added before the API had keys. */
+export interface TubeHostingLogin {
   username: string; // account email
   password: string;
   totpSecret?: string; // base32 seed, only if authenticator-app 2FA is confirmed on the account
+}
+
+export type TubeHostingCredentials = { apiKey: string } | TubeHostingLogin;
+
+/**
+ * Read stored credentials: the bare API key (th_…), or JSON `{ username, password, totpSecret? }`
+ * for accounts saved before API keys existed (no migration — the old format stays readable).
+ */
+export function parseTubeHostingCredentials(raw: string): TubeHostingCredentials {
+  const value = raw.trim();
+  return value.startsWith('{') ? (JSON.parse(value) as TubeHostingLogin) : { apiKey: value };
 }
 
 const cents = z.number().int();
