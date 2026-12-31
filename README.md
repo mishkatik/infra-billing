@@ -19,12 +19,12 @@
   ISPsystem BILLmanager, Selectel, 4VPS.SU, Netlen, Beget Cloud, Porkbun, Spaceship, Vultr,
   Linode, Aeza, VDSina, RUVDS, Cloudflare, StormWall, NetAngels, Yandex Cloud, Double Servers, OpenRouter,
   HostUp, HostVDS / CloudCore, DataPacket, Tube-Hosting, Gcore, NodeHost, ishosting, Akenai, AWS, Google Cloud, Cloud.ru, VK Cloud,
-  Gigahost, Serverspace, UltaHost, H2NEXUS, Senko Digital.
+  Gigahost, Serverspace, UltaHost, H2NEXUS, Senko Digital, 1Cent.host.
   Плюс **Manual** — провайдеры без API ведутся руками.
 - **Автосинк** (по расписанию + кнопкой): баланс + валюта аккаунта, список серверов/услуг, даты
   следующих списаний; история баланса по дням (снапшоты).
 - **Импорт платежей** там, где API отдаёт реестр: пополнения и списания (BILLmanager, Netlen,
-  Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel, H2NEXUS, Senko Digital),
+  Vultr, Aeza, VDSina, RUVDS, Double Servers, HostVDS, Tube-Hosting, Gcore, NodeHost, Akenai, Selectel, H2NEXUS, Senko Digital, 1Cent.host),
   пополнения и счета (Linode, Gigahost), оплаченные счета (HostBill, DataPacket, ishosting), платежи (HostUp,
   NetAngels), потребление (Selectel, Yandex Cloud, OpenRouter, AWS, Google Cloud, Cloud.ru, VK Cloud, Serverspace), история биллинга (Cloudflare, best-effort). Ручные платежи — в журнале.
 - **Аналитика:** месячные/годовые расходы, разрезы по провайдеру / стране / типу / валюте, прогноз
@@ -501,6 +501,15 @@ curl -H "Authorization: Bearer ib_…" https://infra-billing/api/providers
   возвращённые платежи пропускаются. Если Senko уже добавлен через BILLmanager, удалите старый
   провайдер, иначе услуги и платежи посчитаются дважды.
   [Документация API](https://beta.senko.digital/ru/docs/api).
+- **1Cent.host** — API-ключ `cx_…` (личный кабинет → Настройки → API), достаточно доступа на чтение.
+  Если ключ ограничен по адресам, добавьте IP сервера с панелью. Всё в рублях. Синхронизируются
+  баланс и серверы: цена — следующее продление за выбранный срок (полугодовое — в пересчёте на
+  месяц), дата списания — ближайшее автопродление, а если оно выключено — дата окончания, страна —
+  по коду дата-центра. Платежи: пополнения и списания, привязанные к серверу; возвраты на баланс
+  пропускаются. Перед сайтом и API хостера стоит проверка браузера: если она не пропускает сервер с
+  панелью, синк так и напишет, а снять её может только поддержка 1Cent.host. Если 1Cent уже добавлен
+  через BILLmanager, удалите старый провайдер, иначе услуги и платежи посчитаются дважды.
+  [Документация API](https://bill.1cent.host/api/docs).
 - **Gigahost** — API-ключ `flux_live_…` (панель Flux → Account → API keys) с правом чтения серверов
   и биллинга. Баланс — предоплаченный кредит аккаунта (при оплате картой или по счёту без кредита
   баланса нет), услуги — серверы с ценой из заказа (месяц/квартал/год; почасовые — полный месяц с

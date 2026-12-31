@@ -963,6 +963,25 @@ export function ProviderCredentialFields({
     );
   }
 
+  if (kind === '1cent') {
+    return (
+      <Field
+        id="cred-token"
+        label={t('providers.field.apiToken')}
+        description={t('providers.field.apiTokenDesc1cent')}
+        link="https://bill.1cent.host/api/docs"
+      >
+        <SecretFormField
+          form={form}
+          name="token"
+          id="cred-token"
+          hasStored={storedSecrets?.hasToken}
+          reveal={reveal}
+        />
+      </Field>
+    );
+  }
+
   if (kind === 'serverspace') {
     return (
       <>
