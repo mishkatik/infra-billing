@@ -49,6 +49,7 @@ const PROVIDER_KINDS: ProviderKind[] = [
   'ultahost',
   'h2nexus',
   'senko',
+  '1cent',
   'gigahost',
   'serverspace',
   'manual',
